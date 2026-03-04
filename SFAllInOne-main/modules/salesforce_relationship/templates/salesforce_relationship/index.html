@@ -1,0 +1,1783 @@
+{% extends "base.html" %}
+
+{% block title %}Salesforce Object Relationship Visualizer{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <!-- Control Panel -->
+        <div class="col-md-3">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Object Explorer</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Authentication Status -->
+                    <div id="authStatus" class="mb-3 d-none">
+                        <div class="alert alert-warning" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Authentication Required</strong><br>
+                            Please authenticate with Salesforce first:
+                            <div class="mt-2">
+                                <a href="{{ url_for('salesforce_uat.index') }}" class="btn btn-sm btn-outline-primary me-2">
+                                    <i class="fas fa-sign-in-alt me-1"></i> Salesforce UAT Login
+                                </a>
+                                <button id="refreshObjectsBtn" class="btn btn-sm btn-outline-success">
+                                    <i class="fas fa-sync-alt me-1"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Object Selection -->
+                    <div class="mb-3">
+                        <label for="objectSelect" class="form-label">Select Object</label>
+                        <select id="objectSelect" class="form-select">
+                            <option value="">-- Loading objects... --</option>
+                        </select>
+                        <div class="form-text">Choose a Salesforce object to visualize</div>
+                    </div>
+                    
+                    <!-- Depth Control -->
+                    <div class="mb-3">
+                        <label for="depthSlider" class="form-label">
+                            Relationship Depth: <span id="depthValue" class="badge bg-primary">2</span>
+                        </label>
+                        <input type="range" id="depthSlider" min="1" max="4" value="2" class="form-range">
+                        <div class="form-text">How many levels deep to explore</div>
+                    </div>
+                    
+                    <!-- Visualize Button -->
+                    <button id="visualizeBtn" class="btn btn-primary btn-lg w-100 mb-2" disabled>
+                        <i class="fas fa-project-diagram me-2"></i>Visualize Relationships
+                    </button>
+                    <div class="text-center mb-3">
+                        <small class="text-muted">Click to generate the relationship diagram</small>
+                    </div>
+                    
+                    <!-- Stats Panel -->
+                    <div id="statsPanel" class="d-none">
+                        <div class="card bg-light">
+                            <div class="card-body p-3">
+                                <h6 class="card-title mb-2">Graph Statistics</h6>
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <div class="h5 mb-0" id="nodeCount">0</div>
+                                        <small class="text-muted">Objects</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="h5 mb-0" id="edgeCount">0</div>
+                                        <small class="text-muted">Relations</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Object Details Panel -->
+            <div id="objectDetailsPanel" class="card d-none">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Object Details</h6>
+                </div>
+                <div class="card-body" id="objectDetailsContent">
+                    <!-- Details will be populated here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Visualization Panel -->
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="mb-0"><i class="fas fa-sitemap me-2"></i>Relationship Map</h5>
+                        <div id="graphControlButtons" class="btn-group" role="group">
+                        <button id="fitViewBtn" class="btn btn-outline-secondary">
+                            <i class="fas fa-expand-arrows-alt me-1"></i> Fit View
+                        </button>
+                        <button id="resetLayoutBtn" class="btn btn-outline-secondary">
+                            <i class="fas fa-redo me-1"></i> Reset Layout
+                        </button>
+                        <button id="exportBtn" class="btn btn-outline-primary">
+                            <i class="fas fa-download me-1"></i> Export Image
+                        </button>
+                        <button class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#legendModal">
+                            <i class="fas fa-info-circle me-1"></i> Help
+                        </button>
+                        </div>
+                    </div>
+                    <div id="graphControlHint" class="text-center">
+                        <small class="text-muted">Use controls above to adjust the view • Click Help for color guide</small>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Tab Navigation -->
+                    <ul class="nav nav-tabs" id="relationshipTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="graph-tab" data-bs-toggle="tab" data-bs-target="#graph-view" type="button" role="tab">
+                                <i class="fas fa-project-diagram me-1"></i> Graph View
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="text-tab" data-bs-toggle="tab" data-bs-target="#text-view" type="button" role="tab">
+                                <i class="fas fa-list me-1"></i> Text View
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tree-tab" data-bs-toggle="tab" data-bs-target="#tree-view" type="button" role="tab">
+                                <i class="fas fa-sitemap me-1"></i> Tree View
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="permissions-tab" data-bs-toggle="tab" data-bs-target="#permissions-view" type="button" role="tab">
+                                <i class="fas fa-shield-alt me-1"></i> Permissions
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <!-- Tab Content -->
+                    <div class="tab-content" id="viewTabContent">
+                        <!-- Graph View -->
+                        <div class="tab-pane fade show active" id="graph-view" role="tabpanel">
+                            <div id="cy" style="height: 70vh; width: 100%;"></div>
+                        </div>
+                        
+                        <!-- Text View -->
+                        <div class="tab-pane fade" id="text-view" role="tabpanel">
+                            <div class="p-3" style="height: 70vh; overflow-y: auto;">
+                                <div id="textRelationships">
+                                    <div class="text-center text-muted mt-5">
+                                        <i class="fas fa-info-circle fa-2x mb-3"></i>
+                                        <p>Select an object and visualize to see text relationships</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Tree View -->
+                        <div class="tab-pane fade" id="tree-view" role="tabpanel">
+                            <div id="treeRelationships" class="p-4">
+                                <div class="text-center text-muted mt-5">
+                                    <i class="fas fa-sitemap fa-3x mb-3"></i>
+                                    <p>Select an object and visualize relationships to see the tree structure</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Permissions View -->
+                        <div class="tab-pane fade" id="permissions-view" role="tabpanel">
+                            <div id="permissionsContent" class="p-4">
+                                <div class="text-center text-muted mt-5">
+                                    <i class="fas fa-shield-alt fa-3x mb-3"></i>
+                                    <p>Click on an object in the graph to see profile permissions</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Loading Overlay -->
+                    <div id="loadingOverlay" class="d-none position-absolute top-50 start-50 translate-middle">
+                        <div class="text-center">
+                            <div class="spinner-border text-primary mb-3" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <div class="h6">Building relationship graph...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Permission Accuracy Modal -->
+<div class="modal fade" id="permissionAccuracyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-shield-alt me-2"></i>Permission Data Accuracy</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Important Limitation</h6>
+                    <p class="mb-0">This matrix shows <strong>Profile-level baseline permissions only</strong>. It does not represent the complete effective permissions that users actually have.</p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-success"><i class="fas fa-check me-2"></i>What IS Included</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-dot-circle me-2 text-success"></i>Profile object permissions</li>
+                            <li><i class="fas fa-dot-circle me-2 text-success"></i>CRUD permissions at profile level</li>
+                            <li><i class="fas fa-dot-circle me-2 text-success"></i>View All/Modify All permissions</li>
+                            <li><i class="fas fa-dot-circle me-2 text-success"></i>System-assigned baseline access</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-danger"><i class="fas fa-times me-2"></i>What is NOT Included</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-dot-circle me-2 text-danger"></i>Permission Sets</li>
+                            <li><i class="fas fa-dot-circle me-2 text-danger"></i>Permission Set Groups</li>
+                            <li><i class="fas fa-dot-circle me-2 text-danger"></i>Sharing Rules</li>
+                            <li><i class="fas fa-dot-circle me-2 text-danger"></i>Field-Level Security</li>
+                            <li><i class="fas fa-dot-circle me-2 text-danger"></i>Record-Level Access (OWD)</li>
+                            <li><i class="fas fa-dot-circle me-2 text-danger"></i>Manual Sharing</li>
+                            <li><i class="fas fa-dot-circle me-2 text-danger"></i>Role Hierarchy Impact</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <h6><i class="fas fa-lightbulb me-2 text-info"></i>Use Cases</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card border-success">
+                                <div class="card-body py-2">
+                                    <h6 class="card-title text-success mb-1">Good For:</h6>
+                                    <ul class="mb-0 small">
+                                        <li>Profile baseline analysis</li>
+                                        <li>Initial permission setup</li>
+                                        <li>Profile comparison</li>
+                                        <li>Governance and cleanup</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-warning">
+                                <div class="card-body py-2">
+                                    <h6 class="card-title text-warning mb-1">Not Suitable For:</h6>
+                                    <ul class="mb-0 small">
+                                        <li>User access troubleshooting</li>
+                                        <li>Security audit compliance</li>
+                                        <li>Effective permission analysis</li>
+                                        <li>Real-world access validation</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <div class="bg-light p-3 rounded">
+                        <h6><i class="fas fa-code me-2"></i>Technical Details</h6>
+                        <p class="mb-1"><strong>Data Source:</strong> <code>ObjectPermissions</code> table</p>
+                        <p class="mb-1"><strong>Query:</strong> <code>SELECT PermissionsCreate, PermissionsRead, PermissionsEdit, PermissionsDelete FROM ObjectPermissions WHERE ParentId = [ProfileId] AND SobjectType = [ObjectName]</code></p>
+                        <p class="mb-0"><strong>Accuracy:</strong> 100% accurate for profile-level permissions, but incomplete for effective user permissions</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Legend Modal -->
+<div class="modal fade" id="legendModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Mind Map Legend</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Mind Map Layout</h6>
+                        <div class="mb-2">
+                            <span class="badge" style="background-color: #90EE90; color: #2F4F2F; border: 2px solid #32CD32;">Selected Object</span>
+                            <small class="text-muted d-block">Center - the object you chose</small>
+                        </div>
+                        <div class="mb-2">
+                            <span class="badge" style="background-color: #ADD8E6; color: #191970; border: 2px solid #4682B4;">Parent Objects</span>
+                            <small class="text-muted d-block">Above - objects this one looks up to</small>
+                        </div>
+                        <div class="mb-2">
+                            <span class="badge" style="background-color: #FFFFE0; color: #8B4513; border: 2px solid #DAA520;">Child Objects</span>
+                            <small class="text-muted d-block">Below - objects that look up to this one</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Arrow Colors</h6>
+                        <div class="mb-2">
+                            <i class="fas fa-arrow-up" style="color: #4682B4;"></i>
+                            <span class="ms-2">Blue - Parent relationships</span>
+                        </div>
+                        <div class="mb-2">
+                            <i class="fas fa-arrow-down" style="color: #DAA520;"></i>
+                            <span class="ms-2">Gold - Child relationships</span>
+                        </div>
+                        <hr>
+                        <h6>Interactions</h6>
+                        <small class="text-muted">
+                            • Click nodes to see details<br>
+                            • Drag to rearrange<br>
+                            • Scroll to zoom<br>
+                            • Use tabs for different views
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<!-- Cytoscape.js and dependencies -->
+<script src="https://unpkg.com/dagre@0.8.5/dist/dagre.min.js"></script>
+<script src="https://unpkg.com/cytoscape@3.26.0/dist/cytoscape.min.js"></script>
+<script src="https://unpkg.com/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
+
+<script>
+class RelationshipVisualizer {
+    constructor() {
+        this.cy = null;
+        this.currentData = null;
+        this.init();
+    }
+    
+    async init() {
+        this.initCytoscape();
+        await this.checkAuthStatus();
+        await this.loadObjects();
+        this.setupEventListeners();
+    }
+    
+    async checkAuthStatus() {
+        try {
+            const response = await fetch('/relationship/api/auth-status');
+            const status = await response.json();
+            
+            console.log('Auth Status:', status);
+            
+            if (!status.authenticated) {
+                this.showAuthenticationRequired();
+                return false;
+            }
+            
+            this.hideAuthenticationRequired();
+            return true;
+            
+        } catch (error) {
+            console.error('Error checking auth status:', error);
+            return false;
+        }
+    }
+    
+    initCytoscape() {
+        this.cy = cytoscape({
+            container: document.getElementById('cy'),
+            
+            style: [
+                {
+                    selector: 'node',
+                    style: {
+                        'background-color': 'data(color)',
+                        'label': 'data(label)',
+                        'color': 'white',
+                        'text-valign': 'center',
+                        'text-halign': 'center',
+                        'font-size': '12px',
+                        'font-weight': 'bold',
+                        'width': 80,
+                        'height': 40,
+                        'shape': 'roundrectangle',
+                        'padding': '8px',
+                        'border-width': 2,
+                        'border-color': '#fff',
+                        'text-wrap': 'wrap',
+                        'text-max-width': '80px'
+                    }
+                },
+                {
+                    selector: 'node:selected',
+                    style: {
+                        'border-color': '#ffd700',
+                        'border-width': 3
+                    }
+                },
+                {
+                    selector: 'edge',
+                    style: {
+                        'width': 2,
+                        'line-color': '#999',
+                        'target-arrow-color': '#999',
+                        'target-arrow-shape': 'triangle',
+                        'curve-style': 'bezier',
+                        'label': 'data(label)',
+                        'font-size': '10px',
+                        'text-rotation': 'autorotate',
+                        'text-margin-y': -10
+                    }
+                },
+                {
+                    selector: 'edge:selected',
+                    style: {
+                        'line-color': '#4e73df',
+                        'target-arrow-color': '#4e73df',
+                        'width': 3
+                    }
+                }
+            ],
+            
+            layout: {
+                name: 'grid',
+                rows: 3
+            }
+        });
+        
+        // Add event listeners for node interactions
+        this.cy.on('tap', 'node', (event) => {
+            const node = event.target;
+            const objectName = node.data('label');
+            
+            // Show object details in left panel
+            this.showObjectDetails(objectName);
+            
+            // Load permissions for the permissions tab
+            this.loadPermissionsForTab(objectName);
+        });
+        
+        this.cy.on('mouseover', 'node', (evt) => {
+            document.body.style.cursor = 'pointer';
+        });
+        
+        this.cy.on('mouseout', 'node', (evt) => {
+            document.body.style.cursor = 'default';
+        });
+    }
+    
+    async loadObjects() {
+        try {
+            const response = await fetch('/relationship/api/objects');
+            const data = await response.json();
+            
+            if (response.status === 401) {
+                // Authentication required
+                this.showAuthenticationRequired();
+                return;
+            }
+            
+            if (data.error) {
+                throw new Error(data.error);
+            }
+            
+            this.populateObjectSelect(data.objects);
+            this.hideAuthenticationRequired();
+            
+        } catch (error) {
+            console.error('Error loading objects:', error);
+            if (error.message.includes('Not authenticated')) {
+                this.showAuthenticationRequired();
+            } else {
+                this.showError(`Failed to load objects: ${error.message}`);
+            }
+        }
+    }
+    
+    populateObjectSelect(objects) {
+        const select = document.getElementById('objectSelect');
+        select.innerHTML = '<option value="">-- Select an object --</option>';
+        
+        // Separate standard and custom objects
+        const standardObjects = objects.filter(obj => !obj.custom);
+        const customObjects = objects.filter(obj => obj.custom);
+        
+        // Add standard objects
+        if (standardObjects.length > 0) {
+            const stdGroup = document.createElement('optgroup');
+            stdGroup.label = 'Standard Objects';
+            standardObjects.forEach(obj => {
+                const option = document.createElement('option');
+                option.value = obj.name;
+                option.textContent = `${obj.label} (${obj.name})`;
+                stdGroup.appendChild(option);
+            });
+            select.appendChild(stdGroup);
+        }
+        
+        // Add custom objects
+        if (customObjects.length > 0) {
+            const customGroup = document.createElement('optgroup');
+            customGroup.label = 'Custom Objects';
+            customObjects.forEach(obj => {
+                const option = document.createElement('option');
+                option.value = obj.name;
+                option.textContent = `${obj.label} (${obj.name})`;
+                customGroup.appendChild(option);
+            });
+            select.appendChild(customGroup);
+        }
+    }
+    
+    setupEventListeners() {
+        // Visualize button
+        document.getElementById('visualizeBtn').addEventListener('click', () => {
+            this.visualize();
+        });
+        
+        // Object selection
+        document.getElementById('objectSelect').addEventListener('change', (e) => {
+            document.getElementById('visualizeBtn').disabled = !e.target.value;
+        });
+        
+        // Depth slider
+        document.getElementById('depthSlider').addEventListener('input', (e) => {
+            document.getElementById('depthValue').textContent = e.target.value;
+        });
+        
+        // Control buttons
+        document.getElementById('fitViewBtn').addEventListener('click', () => {
+            this.cy.fit();
+        });
+        
+        document.getElementById('resetLayoutBtn').addEventListener('click', () => {
+            if (this.currentData) {
+                this.applyMindMapLayout(this.currentData);
+            }
+        });
+        
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            this.exportGraph();
+        });
+        
+        // Add tab event listener for permissions
+        document.getElementById('permissions-tab').addEventListener('click', () => {
+            if (this.selectedObjectForPermissions) {
+                this.showPermissionsInTab(this.selectedObjectForPermissions);
+            }
+        });
+        
+        // Add tab event listeners to show/hide control buttons
+        this.setupTabControlVisibility();
+        
+        // Refresh objects button
+        document.getElementById('refreshObjectsBtn').addEventListener('click', async () => {
+            const isAuth = await this.checkAuthStatus();
+            if (isAuth) {
+                await this.loadObjects();
+            }
+        });
+    }
+    
+    setupTabControlVisibility() {
+        const controlButtons = document.getElementById('graphControlButtons');
+        const controlHint = document.getElementById('graphControlHint');
+        
+        // Function to show/hide controls based on active tab
+        const toggleControls = (show) => {
+            if (controlButtons && controlHint) {
+                controlButtons.style.display = show ? 'flex' : 'none';
+                controlHint.style.display = show ? 'block' : 'none';
+            }
+        };
+        
+        // Add event listeners to all tabs
+        const tabs = ['graph-tab', 'text-tab', 'tree-tab', 'permissions-tab'];
+        
+        tabs.forEach(tabId => {
+            const tabElement = document.getElementById(tabId);
+            if (tabElement) {
+                tabElement.addEventListener('click', () => {
+                    // Show controls only for graph tab
+                    toggleControls(tabId === 'graph-tab');
+                });
+            }
+        });
+        
+        // Initially show controls since Graph tab is active by default
+        toggleControls(true);
+    }
+    
+    async visualize() {
+        const objectName = document.getElementById('objectSelect').value;
+        const depth = parseInt(document.getElementById('depthSlider').value);
+        
+        if (!objectName) return;
+        
+        this.showLoading(true);
+        
+        try {
+            const response = await fetch(`/relationship/api/graph?object=${objectName}&depth=${depth}`);
+            const data = await response.json();
+            
+            if (response.status === 401) {
+                this.showAuthenticationRequired();
+                return;
+            }
+            
+            if (data.error) {
+                throw new Error(data.error);
+            }
+            
+            // Validate data structure
+            if (!data.nodes) {
+                data.nodes = [];
+            }
+            if (!data.links && !data.edges) {
+                data.links = [];
+                data.edges = [];
+            }
+            
+            // Normalize edges/links naming
+            if (data.links && !data.edges) {
+                data.edges = data.links;
+            }
+            
+            console.log('Received data:', data);
+            
+            this.renderGraph(data);
+            this.renderTextView(data);
+            this.renderTreeView(data);
+            this.updateStats(data.stats || { total_nodes: 0, total_edges: 0 });
+            this.currentData = data;
+            
+        } catch (error) {
+            console.error('Error visualizing graph:', error);
+            if (error.message.includes('Not authenticated')) {
+                this.showAuthenticationRequired();
+            } else {
+                this.showError(`Failed to create visualization: ${error.message}`);
+            }
+        } finally {
+            this.showLoading(false);
+        }
+    }
+    
+    renderGraph(data) {
+        // Clear existing elements
+        this.cy.elements().remove();
+        
+        // Validate and prepare data
+        if (!data.nodes || data.nodes.length === 0) {
+            console.log('No nodes to render');
+            return;
+        }
+        
+        // Prepare nodes
+        const nodes = data.nodes.map(node => ({
+            data: {
+                id: node.id,
+                label: node.label,
+                color: node.type === 'custom' ? '#e74a3b' : '#4e73df',
+                type: node.type
+            }
+        }));
+        
+        // Prepare edges - handle both 'links' and 'edges' naming
+        const edgeData = data.edges || data.links || [];
+        const edges = edgeData.map((edge, index) => ({
+            data: {
+                id: edge.id || `edge_${index}`,
+                source: edge.from || edge.source,
+                target: edge.to || edge.target,
+                label: edge.label || 'relates to'
+            }
+        }));
+        
+        console.log('Rendering nodes:', nodes.length, 'edges:', edges.length);
+        
+        // Add elements to graph
+        this.cy.add([...nodes, ...edges]);
+        
+        // Apply mind map layout
+        this.applyMindMapLayout(data);
+        
+        // Fit view after layout
+        setTimeout(() => {
+            this.cy.fit();
+        }, 500);
+    }
+    
+    updateStats(stats) {
+        document.getElementById('nodeCount').textContent = stats.total_nodes;
+        document.getElementById('edgeCount').textContent = stats.total_edges;
+        document.getElementById('statsPanel').classList.remove('d-none');
+    }
+    
+    async showObjectDetails(objectName) {
+        try {
+            const response = await fetch(`/relationship/api/object/${objectName}`);
+            const details = await response.json();
+            
+            if (details.error) {
+                throw new Error(details.error);
+            }
+            
+            const content = `
+                <div class="mb-2">
+                    <strong>Name:</strong> ${details.label || details.name}
+                </div>
+                <div class="mb-2">
+                    <strong>API Name:</strong> ${details.name}
+                </div>
+                <div class="mb-2">
+                    <strong>Type:</strong> 
+                    <span class="badge ${details.custom ? 'bg-danger' : 'bg-primary'}">
+                        ${details.custom ? 'Custom' : 'Standard'}
+                    </span>
+                </div>
+                <div class="mb-2">
+                    <strong>Fields:</strong> ${details.fields_count || 0}
+                </div>
+                <div class="mb-2">
+                    <strong>Child Relations:</strong> ${details.child_relationships_count || 0}
+                </div>
+                <div class="mb-2">
+                    <strong>Permissions:</strong>
+                    <div class="mt-1">
+                        ${details.createable ? '<span class="badge bg-success me-1">Create</span>' : ''}
+                        ${details.updateable ? '<span class="badge bg-warning me-1">Update</span>' : ''}
+                        ${details.deletable ? '<span class="badge bg-danger me-1">Delete</span>' : ''}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('objectDetailsContent').innerHTML = content;
+            document.getElementById('objectDetailsPanel').classList.remove('d-none');
+            
+        } catch (error) {
+            console.error('Error loading object details:', error);
+        }
+    }
+    
+    exportGraph() {
+        if (!this.cy) return;
+        
+        try {
+            const png64 = this.cy.png({
+                output: 'base64uri',
+                bg: 'white',
+                full: true,
+                scale: 2
+            });
+            
+            const link = document.createElement('a');
+            link.download = 'salesforce-relationship-graph.png';
+            link.href = png64;
+            link.click();
+            
+        } catch (error) {
+            console.error('Error exporting graph:', error);
+            this.showError('Failed to export graph');
+        }
+    }
+    
+    showLoading(show) {
+        const overlay = document.getElementById('loadingOverlay');
+        if (show) {
+            overlay.classList.remove('d-none');
+        } else {
+            overlay.classList.add('d-none');
+        }
+    }
+    
+    showError(message) {
+        // You can implement your preferred error display method here
+        alert(`Error: ${message}`);
+    }
+    
+    showAuthenticationRequired() {
+        document.getElementById('authStatus').classList.remove('d-none');
+        document.getElementById('objectSelect').innerHTML = '<option value="">-- Authentication required --</option>';
+        document.getElementById('visualizeBtn').disabled = true;
+    }
+    
+    hideAuthenticationRequired() {
+        document.getElementById('authStatus').classList.add('d-none');
+    }
+    
+    async showObjectDetails(objectName) {
+        const panel = document.getElementById('objectDetailsPanel');
+        const content = document.getElementById('objectDetailsContent');
+        
+        // Show panel
+        panel.classList.remove('d-none');
+        
+        // Show loading
+        content.innerHTML = `
+            <div class="text-center">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p>Loading details for ${objectName}...</p>
+            </div>
+        `;
+        
+        try {
+            const response = await fetch(`/relationship/api/object/${objectName}`);
+            const data = await response.json();
+            
+            if (data.error) {
+                throw new Error(data.error);
+            }
+            
+            this.renderObjectDetails(data);
+            
+        } catch (error) {
+            console.error('Error loading object details:', error);
+            content.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Error loading details: ${error.message}
+                </div>
+            `;
+        }
+    }
+    
+    renderObjectDetails(data) {
+        const content = document.getElementById('objectDetailsContent');
+        
+        const objectType = data.custom ? 'Custom' : 'Standard';
+        const typeClass = data.custom ? 'bg-danger' : 'bg-primary';
+        
+        content.innerHTML = `
+            <div class="mb-3">
+                <h6><i class="fas fa-cube me-2"></i>${data.name}</h6>
+                <span class="badge ${typeClass}">${objectType} Object</span>
+                ${data.keyPrefix ? `<span class="badge bg-secondary ms-1">${data.keyPrefix}</span>` : ''}
+            </div>
+            
+            <div class="mb-2">
+                <strong>Label:</strong> ${data.label || 'N/A'}
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-4">
+                    <div class="text-center">
+                        <div class="h5 text-primary">${data.fields_count || 0}</div>
+                        <small class="text-muted">Fields</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="text-center">
+                        <div class="h5 text-success">${data.child_relationships_count || 0}</div>
+                        <small class="text-muted">Relations</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="text-center">
+                        <div class="h5 text-info">${data.recordTypeInfos_count || 0}</div>
+                        <small class="text-muted">Record Types</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <h6 class="text-muted d-flex align-items-center">
+                    Object Capabilities 
+                    <i class="fas fa-info-circle ms-2 text-info" title="Hover over each capability to see what it means" data-bs-toggle="tooltip"></i>
+                </h6>
+                <div class="row">
+                    <div class="col-6">
+                        ${this.renderCapability('Create', data.createable)}
+                        ${this.renderCapability('Read', data.queryable)}
+                        ${this.renderCapability('Update', data.updateable)}
+                        ${this.renderCapability('Delete', data.deletable)}
+                    </div>
+                    <div class="col-6">
+                        ${this.renderCapability('Search', data.searchable)}
+                        ${this.renderCapability('Layout', data.layoutable)}
+                        ${this.renderCapability('Feed', data.feedEnabled)}
+                        ${this.renderCapability('Merge', data.mergeable)}
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <small class="text-muted">
+                        <i class="fas fa-lightbulb me-1"></i>
+                        <strong>Tip:</strong> These capabilities are defined at the object level and affect what users can do regardless of profile permissions.
+                    </small>
+                </div>
+            </div>
+            
+            <div class="mb-2">
+                <strong>Description:</strong><br>
+                <small class="text-muted">${data.description || 'No description available'}</small>
+            </div>
+        `;
+    }
+    
+    renderCapability(name, enabled) {
+        const icon = enabled ? '<i class="fas fa-check text-success"></i>' : '<i class="fas fa-times text-muted"></i>';
+        
+        // Define capability descriptions
+        const descriptions = {
+            'Create': 'Users can create new records of this object type',
+            'Read': 'Users can view and query records of this object type',
+            'Update': 'Users can modify existing records of this object type', 
+            'Delete': 'Users can delete records of this object type',
+            'Search': 'Object appears in search results and global search',
+            'Layout': 'Object supports page layouts and can be customized',
+            'Feed': 'Object supports Chatter feed and social features',
+            'Merge': 'Duplicate records of this object can be merged together'
+        };
+        
+        const description = descriptions[name] || `${name} capability for this object`;
+        
+        return `
+            <div class="mb-1" title="${description}" data-bs-toggle="tooltip">
+                <small>${icon} ${name}</small>
+            </div>
+        `;
+    }
+    
+    async loadPermissionsForTab(objectName) {
+        // Store the object name for when the permissions tab is clicked
+        this.selectedObjectForPermissions = objectName;
+        
+        // If permissions tab is currently active, load immediately
+        const permissionsTab = document.getElementById('permissions-tab');
+        if (permissionsTab.classList.contains('active')) {
+            this.showPermissionsInTab(objectName);
+        }
+    }
+    
+    async showPermissionsInTab(objectName) {
+        const content = document.getElementById('permissionsContent');
+        
+        // Show loading
+        content.innerHTML = `
+            <div class="text-center">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p>Loading permissions for ${objectName}...</p>
+            </div>
+        `;
+        
+        try {
+            const response = await fetch(`/relationship/api/permissions/${objectName}`);
+            const data = await response.json();
+            
+            if (data.error) {
+                throw new Error(data.error);
+            }
+            
+            this.renderPermissionMatrix(data);
+            
+        } catch (error) {
+            console.error('Error loading permissions:', error);
+            content.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Error loading permissions: ${error.message}
+                </div>
+            `;
+        }
+    }
+    
+    renderPermissionMatrix(data) {
+        const content = document.getElementById('permissionsContent');
+        
+        if (!data.permissions || data.permissions.length === 0) {
+            content.innerHTML = `
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No permission data found for ${data.object_name}
+                </div>
+            `;
+            return;
+        }
+        
+        let html = `
+            <div class="mb-3 p-3 bg-light rounded">
+                <h5 class="mb-1"><i class="fas fa-shield-alt me-2 text-primary"></i>Permission Matrix</h5>
+                <h6 class="text-primary mb-2"><i class="fas fa-cube me-1"></i>${data.object_name}</h6>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted visible-count">Showing ${data.total_profiles} profiles</small>
+                    <small class="text-muted">
+                        <i class="fas fa-users me-1"></i>
+                        ${data.permissions.filter(p => p.user_count > 0).length} profiles have users
+                    </small>
+                </div>
+                <div class="mt-2">
+                    <div class="alert alert-info py-2 mb-0">
+                        <small>
+                            <i class="fas fa-info-circle me-1"></i>
+                            <strong>Data Source:</strong> Profile-level object permissions only. 
+                            Does not include Permission Sets, Sharing Rules, or Field-Level Security.
+                            <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#permissionAccuracyModal">
+                                Learn more about permission accuracy
+                            </a>
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="userFilter" class="form-label"><small><strong>Filter by User Status:</strong></small></label>
+                    <select id="userFilter" class="form-select form-select-sm">
+                        <option value="all">All Profiles</option>
+                        <option value="with-users" selected>Profiles with Users</option>
+                        <option value="without-users">Profiles without Users</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="profileFilter" class="form-label"><small><strong>Select Specific Profile:</strong></small></label>
+                    <select id="profileFilter" class="form-select form-select-sm">
+                        <option value="">All Profiles</option>
+                        ${data.permissions.map(p => `<option value="${p.profile_name}">${p.profile_name} (${p.user_count} users)</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-sm table-hover" id="permissionsTable">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Profile</th>
+                            <th class="text-center">Users</th>
+                            <th class="text-center">Create</th>
+                            <th class="text-center">Read</th>
+                            <th class="text-center">Edit</th>
+                            <th class="text-center">Delete</th>
+                            <th class="text-center">View All</th>
+                            <th class="text-center">Modify All</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+        
+        data.permissions.forEach(perm => {
+            const createIcon = perm.create ? '<i class="fas fa-check-circle text-success" title="Allowed"></i>' : '<i class="fas fa-times-circle" style="color: #d0d0d0;" title="Denied"></i>';
+            const readIcon = perm.read ? '<i class="fas fa-check-circle text-success" title="Allowed"></i>' : '<i class="fas fa-times-circle" style="color: #d0d0d0;" title="Denied"></i>';
+            const editIcon = perm.edit ? '<i class="fas fa-check-circle text-success" title="Allowed"></i>' : '<i class="fas fa-times-circle" style="color: #d0d0d0;" title="Denied"></i>';
+            const deleteIcon = perm.delete ? '<i class="fas fa-check-circle text-success" title="Allowed"></i>' : '<i class="fas fa-times-circle" style="color: #d0d0d0;" title="Denied"></i>';
+            const viewAllIcon = perm.view_all ? '<i class="fas fa-check-circle text-success" title="Allowed"></i>' : '<i class="fas fa-times-circle" style="color: #d0d0d0;" title="Denied"></i>';
+            const modifyAllIcon = perm.modify_all ? '<i class="fas fa-check-circle text-success" title="Allowed"></i>' : '<i class="fas fa-times-circle" style="color: #d0d0d0;" title="Denied"></i>';
+            
+            const userBadge = perm.user_count > 0 ? 
+                `<span class="badge bg-info">${perm.user_count}</span>` : 
+                `<span class="badge bg-secondary">0</span>`;
+            
+            html += `
+                <tr class="permission-row" data-profile="${perm.profile_name}">
+                    <td><strong>${perm.profile_name}</strong></td>
+                    <td class="text-center">${userBadge}</td>
+                    <td class="text-center">${createIcon}</td>
+                    <td class="text-center">${readIcon}</td>
+                    <td class="text-center">${editIcon}</td>
+                    <td class="text-center">${deleteIcon}</td>
+                    <td class="text-center">${viewAllIcon}</td>
+                    <td class="text-center">${modifyAllIcon}</td>
+                </tr>
+            `;
+        });
+        
+        html += `
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mt-3">
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            <strong>Legend:</strong> 
+                            <i class="fas fa-check-circle text-success me-1"></i> Allowed 
+                            <i class="fas fa-times-circle me-1" style="color: #d0d0d0;"></i> Denied
+                        </small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <small class="text-muted">
+                            <i class="fas fa-users me-1"></i>
+                            Total Active Users: ${data.permissions.reduce((sum, p) => sum + p.user_count, 0)}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        content.innerHTML = html;
+        
+        // Add filtering functionality
+        this.setupPermissionFilters();
+        
+        // Initialize Bootstrap tooltips
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    }
+    
+    setupPermissionFilters() {
+        const userFilter = document.getElementById('userFilter');
+        const profileFilter = document.getElementById('profileFilter');
+        
+        const applyFilters = () => {
+            const userFilterValue = userFilter ? userFilter.value : 'all';
+            const profileFilterValue = profileFilter ? profileFilter.value : '';
+            const rows = document.querySelectorAll('.permission-row');
+            
+            rows.forEach(row => {
+                const profileName = row.dataset.profile;
+                const userCountBadge = row.querySelector('.badge');
+                const userCount = userCountBadge ? parseInt(userCountBadge.textContent) : 0;
+                
+                let showRow = true;
+                
+                // Apply user status filter
+                if (userFilterValue === 'with-users' && userCount === 0) {
+                    showRow = false;
+                } else if (userFilterValue === 'without-users' && userCount > 0) {
+                    showRow = false;
+                }
+                
+                // Apply specific profile filter
+                if (profileFilterValue && profileName !== profileFilterValue) {
+                    showRow = false;
+                }
+                
+                row.style.display = showRow ? '' : 'none';
+            });
+            
+            // Update visible count
+            const visibleRows = document.querySelectorAll('.permission-row[style=""], .permission-row:not([style*="none"])');
+            const countElement = document.querySelector('.visible-count');
+            if (countElement) {
+                countElement.textContent = `Showing ${visibleRows.length} profiles`;
+            }
+        };
+        
+        // Add event listeners
+        if (userFilter) {
+            userFilter.addEventListener('change', applyFilters);
+        }
+        
+        if (profileFilter) {
+            profileFilter.addEventListener('change', (e) => {
+                // Reset user filter when specific profile is selected
+                if (e.target.value && userFilter) {
+                    userFilter.value = 'all';
+                }
+                applyFilters();
+            });
+        }
+        
+        // Apply default filter (profiles with users)
+        setTimeout(applyFilters, 100);
+    }
+    
+    async renderTextView(data) {
+        const container = document.getElementById('textRelationships');
+        
+        if (!data || !data.nodes || data.nodes.length === 0) {
+            container.innerHTML = '<div class="alert alert-info">No relationship data available</div>';
+            return;
+        }
+        
+        const rootObjectName = data.nodes[0]?.id || 'Unknown';
+        
+        // Show loading state
+        container.innerHTML = `
+            <div class="d-flex justify-content-center py-4">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading detailed information...</span>
+                </div>
+                <span class="ms-2">Loading detailed object information...</span>
+            </div>
+        `;
+        
+        try {
+            // Fetch detailed object information
+            const response = await fetch(`/relationship/api/object-details/${rootObjectName}`);
+            const detailedInfo = await response.json();
+            
+            if (response.status !== 200 || detailedInfo.error) {
+                throw new Error(detailedInfo.error || 'Failed to load detailed information');
+            }
+            
+            // Render the enhanced accordion view
+            this.renderDetailedAccordionView(detailedInfo, data);
+            
+        } catch (error) {
+            console.error('Error loading detailed object info:', error);
+            // Fallback to basic view
+            this.renderBasicTextView(data);
+        }
+    }
+    
+    renderDetailedAccordionView(detailedInfo, relationshipData) {
+        const container = document.getElementById('textRelationships');
+        
+        const html = `
+            <div class="object-details-container">
+                <!-- Object Header -->
+                <div class="mb-4 p-3 bg-light rounded">
+                    <h5 class="mb-2">
+                        <i class="fas fa-cube me-2 text-primary"></i>
+                        ${detailedInfo.label || detailedInfo.name}
+                    </h5>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge ${detailedInfo.is_custom ? 'bg-danger' : 'bg-primary'}">
+                            ${detailedInfo.object_type} Object
+                        </span>
+                        ${detailedInfo.key_prefix !== 'N/A' ? `<span class="badge bg-secondary">${detailedInfo.key_prefix}</span>` : ''}
+                        <small class="text-muted ms-2">API Name: ${detailedInfo.api_name}</small>
+                    </div>
+                </div>
+                
+                <!-- Accordion Sections -->
+                <div class="accordion" id="objectDetailsAccordion">
+                    ${this.renderBasicInfoSection(detailedInfo)}
+                    ${this.renderFieldStatsSection(detailedInfo)}
+                    ${this.renderCapabilitiesSection(detailedInfo)}
+                    ${this.renderParentRelationshipsSection(detailedInfo)}
+                    ${this.renderChildRelationshipsSection(detailedInfo)}
+                    ${this.renderRecordTypesSection(detailedInfo)}
+                </div>
+            </div>
+        `;
+        
+        container.innerHTML = html;
+        
+        // Initialize Bootstrap tooltips for the new content
+        setTimeout(() => {
+            const tooltipTriggerList = container.querySelectorAll('[data-bs-toggle="tooltip"]');
+            tooltipTriggerList.forEach(tooltipTriggerEl => {
+                new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        }, 100);
+    }
+    
+    renderBasicTextView(data) {
+        // Fallback basic view if detailed info fails
+        const container = document.getElementById('textRelationships');
+        const rootObjectName = data.nodes[0]?.id || 'Unknown';
+        
+        container.innerHTML = `
+            <div class="alert alert-warning">
+                <h6><i class="fas fa-exclamation-triangle me-2"></i>Basic View</h6>
+                <p class="mb-0">Could not load detailed information. Showing basic relationship data for ${rootObjectName}.</p>
+            </div>
+        `;
+    }
+    
+    renderBasicInfoSection(info) {
+        return `
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="basicInfoHeader">
+                    <button class="accordion-button collapsed" type="button" 
+                            data-bs-toggle="collapse" data-bs-target="#basicInfo">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Basic Information
+                    </button>
+                </h2>
+                <div id="basicInfo" class="accordion-collapse collapse" 
+                     data-bs-parent="#objectDetailsAccordion">
+                    <div class="accordion-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>API Name:</strong> ${info.api_name}<br>
+                                <strong>Label:</strong> ${info.label}<br>
+                                <strong>Key Prefix:</strong> ${info.key_prefix}<br>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Object Type:</strong> ${info.object_type}<br>
+                                <strong>Description:</strong><br>
+                                <small class="text-muted">${info.description}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    renderFieldStatsSection(info) {
+        return `
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="fieldStatsHeader">
+                    <button class="accordion-button collapsed" type="button" 
+                            data-bs-toggle="collapse" data-bs-target="#fieldStats">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Field Statistics
+                    </button>
+                </h2>
+                <div id="fieldStats" class="accordion-collapse collapse" 
+                     data-bs-parent="#objectDetailsAccordion">
+                    <div class="accordion-body">
+                        <div class="row text-center">
+                            <div class="col-3">
+                                <div class="h4 text-primary">${info.total_fields}</div>
+                                <small>Total Fields</small>
+                            </div>
+                            <div class="col-3">
+                                <div class="h4 text-success">${info.standard_fields_count}</div>
+                                <small>Standard</small>
+                            </div>
+                            <div class="col-3">
+                                <div class="h4 text-warning">${info.custom_fields_count}</div>
+                                <small>Custom</small>
+                            </div>
+                            <div class="col-3">
+                                <div class="h4 text-danger">${info.required_fields_count}</div>
+                                <small>Required</small>
+                            </div>
+                        </div>
+                        ${info.formula_fields_count > 0 ? `
+                            <div class="mt-3 text-center">
+                                <div class="h5 text-info">${info.formula_fields_count}</div>
+                                <small>Formula Fields</small>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    renderCapabilitiesSection(info) {
+        const capabilities = [
+            { name: 'Create', value: info.createable, icon: 'fas fa-plus' },
+            { name: 'Read', value: info.queryable, icon: 'fas fa-eye' },
+            { name: 'Update', value: info.updateable, icon: 'fas fa-edit' },
+            { name: 'Delete', value: info.deletable, icon: 'fas fa-trash' },
+            { name: 'Search', value: info.searchable, icon: 'fas fa-search' },
+            { name: 'Merge', value: info.mergeable, icon: 'fas fa-code-branch' },
+            { name: 'Feed', value: info.feed_enabled, icon: 'fas fa-comments' },
+            { name: 'Layout', value: info.layoutable, icon: 'fas fa-th-large' }
+        ];
+        
+        return `
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="capabilitiesHeader">
+                    <button class="accordion-button collapsed" type="button" 
+                            data-bs-toggle="collapse" data-bs-target="#capabilities">
+                        <i class="fas fa-cogs me-2"></i>
+                        Object Capabilities
+                    </button>
+                </h2>
+                <div id="capabilities" class="accordion-collapse collapse" 
+                     data-bs-parent="#objectDetailsAccordion">
+                    <div class="accordion-body">
+                        <div class="row">
+                            ${capabilities.map(cap => `
+                                <div class="col-md-3 mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <i class="${cap.icon} me-2 ${cap.value ? 'text-success' : 'text-muted'}"></i>
+                                        <span class="${cap.value ? '' : 'text-muted'}">${cap.name}</span>
+                                        ${cap.value ? '<i class="fas fa-check text-success ms-1"></i>' : '<i class="fas fa-times text-muted ms-1"></i>'}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    renderParentRelationshipsSection(info) {
+        const parentRels = info.parent_relationships || [];
+        
+        return `
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="parentRelsHeader">
+                    <button class="accordion-button" type="button" 
+                            data-bs-toggle="collapse" data-bs-target="#parentRels">
+                        <i class="fas fa-arrow-up me-2 text-warning"></i>
+                        Parent Relationships (${parentRels.length})
+                    </button>
+                </h2>
+                <div id="parentRels" class="accordion-collapse collapse show" 
+                     data-bs-parent="#objectDetailsAccordion">
+                    <div class="accordion-body">
+                        ${parentRels.length > 0 ? parentRels.map(rel => `
+                            <div class="card mb-2">
+                                <div class="card-body py-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong><i class="fas fa-link me-1"></i>${rel.object_name}</strong>
+                                            <br><small class="text-muted">Field: ${rel.field_name} (${rel.field_label})</small>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge ${rel.relationship_type === 'Master-Detail' ? 'bg-danger' : 'bg-info'}">
+                                                ${rel.relationship_type}
+                                            </span>
+                                            ${rel.required ? '<span class="badge bg-warning">Required</span>' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('') : '<div class="text-muted">No parent relationships found</div>'}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    renderChildRelationshipsSection(info) {
+        const childRels = info.child_relationships || [];
+        
+        return `
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="childRelsHeader">
+                    <button class="accordion-button collapsed" type="button" 
+                            data-bs-toggle="collapse" data-bs-target="#childRels">
+                        <i class="fas fa-arrow-down me-2 text-success"></i>
+                        Child Relationships (${childRels.length})
+                    </button>
+                </h2>
+                <div id="childRels" class="accordion-collapse collapse" 
+                     data-bs-parent="#objectDetailsAccordion">
+                    <div class="accordion-body">
+                        ${childRels.length > 0 ? childRels.map(rel => `
+                            <div class="card mb-2">
+                                <div class="card-body py-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong><i class="fas fa-link me-1"></i>${rel.object_name}</strong>
+                                            <br><small class="text-muted">Field: ${rel.field_name}</small>
+                                            ${rel.relationship_name ? `<br><small class="text-info">Relationship: ${rel.relationship_name}</small>` : ''}
+                                        </div>
+                                        <div class="text-end">
+                                            ${rel.cascade_delete ? '<span class="badge bg-danger">Cascade Delete</span>' : ''}
+                                            ${rel.restricted_delete ? '<span class="badge bg-warning">Restricted Delete</span>' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('') : '<div class="text-muted">No child relationships found</div>'}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    renderRecordTypesSection(info) {
+        const recordTypes = info.record_types || [];
+        
+        return `
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="recordTypesHeader">
+                    <button class="accordion-button collapsed" type="button" 
+                            data-bs-toggle="collapse" data-bs-target="#recordTypes">
+                        <i class="fas fa-tags me-2"></i>
+                        Record Types (${recordTypes.length})
+                    </button>
+                </h2>
+                <div id="recordTypes" class="accordion-collapse collapse" 
+                     data-bs-parent="#objectDetailsAccordion">
+                    <div class="accordion-body">
+                        ${recordTypes.length > 0 ? recordTypes.map(rt => `
+                            <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                                <div>
+                                    <strong>${rt.name}</strong>
+                                    <br><small class="text-muted">Developer Name: ${rt.developer_name}</small>
+                                </div>
+                                <div>
+                                    ${rt.active ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>'}
+                                    ${rt.default ? '<span class="badge bg-primary ms-1">Default</span>' : ''}
+                                </div>
+                            </div>
+                        `).join('') : '<div class="text-muted">No record types defined</div>'}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    renderTreeView(data) {
+        const container = document.getElementById('treeRelationships');
+        
+        if (!data.nodes || data.nodes.length === 0) {
+            container.innerHTML = '<div class="text-center text-muted mt-5"><p>No relationships found</p></div>';
+            return;
+        }
+        
+        let html = '<div class="tree-view">';
+        html += `
+            <div class="alert alert-success mb-4">
+                <h5 class="mb-2"><i class="fas fa-sitemap me-2"></i>Hierarchical Tree View</h5>
+                <p class="mb-0">This shows the hierarchical structure with parents above and children below the selected object.</p>
+            </div>
+        `;
+        
+        // Get the root object
+        const rootObjectName = data.nodes[0]?.label || 'Unknown';
+        const rootNode = data.nodes.find(n => n.label === rootObjectName);
+        
+        // Render parent relationships (above)
+        const edgeData = data.edges || data.links || [];
+        const parentRels = edgeData.filter(e => e.type === 'parent');
+        if (parentRels.length > 0) {
+            html += '<div class="mb-4">';
+            html += '<h6 class="text-warning mb-3"><i class="fas fa-arrow-up me-2"></i>Parent Objects</h6>';
+            parentRels.forEach(rel => {
+                const parentNode = data.nodes.find(n => n.id === rel.to);
+                const parentType = parentNode?.type === 'custom' ? 'Custom' : 'Standard';
+                html += `
+                    <div class="tree-node mb-2" style="margin-left: 0px;">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-arrow-up text-warning me-2"></i>
+                            <strong>${rel.to}</strong>
+                            <span class="badge ${parentType === 'Custom' ? 'bg-danger' : 'bg-primary'} ms-2 small">${parentType}</span>
+                            <small class="text-muted ms-2">(${rel.label})</small>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+        }
+        
+        // Render root object (center)
+        const rootType = rootNode?.type === 'custom' ? 'Custom' : 'Standard';
+        html += `
+            <div class="tree-node mb-4 p-3 border border-primary rounded bg-primary bg-opacity-10">
+                <div class="d-flex align-items-center justify-content-center">
+                    <i class="fas fa-home text-primary me-2"></i>
+                    <strong class="fs-5">${rootObjectName}</strong>
+                    <span class="badge ${rootType === 'Custom' ? 'bg-danger' : 'bg-primary'} ms-2">${rootType}</span>
+                    <small class="text-muted ms-2">(Selected Object)</small>
+                </div>
+            </div>
+        `;
+        
+        // Render child relationships (below)
+        const childRels = edgeData.filter(e => e.type === 'child');
+        if (childRels.length > 0) {
+            html += '<div class="mb-4">';
+            html += '<h6 class="text-success mb-3"><i class="fas fa-arrow-down me-2"></i>Child Objects</h6>';
+            childRels.forEach(rel => {
+                const childNode = data.nodes.find(n => n.id === rel.to);
+                const childType = childNode?.type === 'custom' ? 'Custom' : 'Standard';
+                html += `
+                    <div class="tree-node mb-2" style="margin-left: 20px;">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-arrow-down text-success me-2"></i>
+                            <strong>${rel.to}</strong>
+                            <span class="badge ${childType === 'Custom' ? 'bg-danger' : 'bg-primary'} ms-2 small">${childType}</span>
+                            <small class="text-muted ms-2">(${rel.label})</small>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+        }
+        
+        html += '</div>';
+        
+        container.innerHTML = html;
+    }
+    
+    buildTree(data) {
+        const nodes = {};
+        const edges = {};
+        
+        // Initialize nodes
+        data.nodes.forEach(node => {
+            nodes[node.id] = {
+                ...node,
+                children: []
+            };
+        });
+        
+        // Build parent-child relationships
+        const edgeData = data.edges || data.links || [];
+        edgeData.forEach(edge => {
+            if (nodes[edge.from] && nodes[edge.to]) {
+                nodes[edge.from].children.push({
+                    ...nodes[edge.to],
+                    relationship: edge.label
+                });
+            }
+        });
+        
+        // Find root node (first node or node with no parents)
+        const rootNode = data.nodes[0];
+        return nodes[rootNode.id] || null;
+    }
+    
+    renderTreeNode(node, level) {
+        if (!node) return '';
+        
+        const indent = '  '.repeat(level);
+        const nodeType = node.type === 'custom' ? 'Custom' : 'Standard';
+        const badgeClass = node.type === 'custom' ? 'bg-danger' : 'bg-primary';
+        
+        let html = `
+            <div class="tree-node" style="margin-left: ${level * 20}px; margin-bottom: 10px;">
+                <div class="d-flex align-items-center">
+                    ${level > 0 ? '<i class="fas fa-level-down-alt text-muted me-2"></i>' : '<i class="fas fa-home text-primary me-2"></i>'}
+                    <strong>${node.label}</strong>
+                    <span class="badge ${badgeClass} ms-2 small">${nodeType}</span>
+                    ${level > 0 ? `<small class="text-muted ms-2">(${node.relationship})</small>` : ''}
+                </div>
+            </div>
+        `;
+        
+        // Render children
+        if (node.children && node.children.length > 0) {
+            node.children.forEach(child => {
+                html += this.renderTreeNode(child, level + 1);
+            });
+        }
+        
+        return html;
+    }
+    
+    applyMindMapLayout(data) {
+        // Get the root object (selected object)
+        const rootObject = data.nodes[0];
+        if (!rootObject) return;
+        
+        const edgeData = data.edges || data.links || [];
+        
+        // Separate parent and child relationships
+        const parentRels = edgeData.filter(e => e.type === 'parent');
+        const childRels = edgeData.filter(e => e.type === 'child');
+        
+        // Position nodes manually for mind map layout
+        const positions = {};
+        const centerX = 400;
+        const centerY = 300;
+        
+        // Position root object in center
+        positions[rootObject.id] = { x: centerX, y: centerY };
+        
+        // Position parent objects above (clean horizontal layout)
+        if (parentRels.length > 0) {
+            const parentSpacing = 180; // Fixed spacing for cleaner look
+            const totalWidth = (parentRels.length - 1) * parentSpacing;
+            const startX = centerX - totalWidth / 2;
+            
+            parentRels.forEach((rel, index) => {
+                const parentNode = data.nodes.find(n => n.id === rel.to);
+                if (parentNode) {
+                    positions[parentNode.id] = {
+                        x: startX + index * parentSpacing,
+                        y: centerY - 200 // More space above
+                    };
+                }
+            });
+        }
+        
+        // Position child objects below (clean horizontal layout)
+        if (childRels.length > 0) {
+            const childSpacing = 180; // Fixed spacing for cleaner look
+            const totalWidth = (childRels.length - 1) * childSpacing;
+            const startX = centerX - totalWidth / 2;
+            
+            childRels.forEach((rel, index) => {
+                const childNode = data.nodes.find(n => n.id === rel.to);
+                if (childNode) {
+                    positions[childNode.id] = {
+                        x: startX + index * childSpacing,
+                        y: centerY + 200 // More space below
+                    };
+                }
+            });
+        }
+        
+        // Apply positions to nodes
+        Object.keys(positions).forEach(nodeId => {
+            const node = this.cy.getElementById(nodeId);
+            if (node.length > 0) {
+                node.position(positions[nodeId]);
+            }
+        });
+        
+        // Update node styles for mind map appearance
+        this.updateMindMapStyles(rootObject.id, parentRels, childRels);
+    }
+    
+    updateMindMapStyles(rootId, parentRels, childRels) {
+        // Style the root node (center) - Light Green
+        const rootNode = this.cy.getElementById(rootId);
+        rootNode.style({
+            'background-color': '#90EE90',  // Light Green
+            'width': 140,
+            'height': 70,
+            'font-size': '16px',
+            'font-weight': 'bold',
+            'border-width': 4,
+            'border-color': '#32CD32',      // Darker green border
+            'color': '#2F4F2F',             // Dark green text
+            'text-outline-width': 1,
+            'text-outline-color': '#FFFFFF' // White outline for readability
+        });
+        
+        // Style parent nodes - Light Blue
+        parentRels.forEach(rel => {
+            const parentNode = this.cy.getElementById(rel.to);
+            parentNode.style({
+                'background-color': '#ADD8E6',  // Light Blue
+                'width': 120,
+                'height': 55,
+                'font-size': '13px',
+                'font-weight': '600',
+                'border-width': 2,
+                'border-color': '#4682B4',      // Steel blue border
+                'color': '#191970',             // Midnight blue text
+                'text-outline-width': 1,
+                'text-outline-color': '#FFFFFF' // White outline for readability
+            });
+        });
+        
+        // Style child nodes - Light Yellow
+        childRels.forEach(rel => {
+            const childNode = this.cy.getElementById(rel.to);
+            childNode.style({
+                'background-color': '#FFFFE0',  // Light Yellow
+                'width': 120,
+                'height': 55,
+                'font-size': '13px',
+                'font-weight': '600',
+                'border-width': 2,
+                'border-color': '#DAA520',      // Goldenrod border
+                'color': '#8B4513',             // Saddle brown text
+                'text-outline-width': 1,
+                'text-outline-color': '#FFFFFF' // White outline for readability
+            });
+        });
+        
+        // Style edges for mind map appearance
+        this.cy.edges().style({
+            'curve-style': 'straight',
+            'width': 3,
+            'target-arrow-shape': 'triangle',
+            'target-arrow-size': 15,
+            'line-color': '#666',
+            'target-arrow-color': '#666',
+            'font-size': '11px',
+            'text-background-color': 'white',
+            'text-background-opacity': 0.8,
+            'text-background-padding': '3px'
+        });
+        
+        // Different colors for parent vs child edges
+        parentRels.forEach(rel => {
+            const edge = this.cy.edges(`[source="${rel.from}"][target="${rel.to}"]`);
+            edge.style({
+                'line-color': '#4682B4',        // Steel blue for parent arrows
+                'target-arrow-color': '#4682B4'
+            });
+        });
+        
+        childRels.forEach(rel => {
+            const edge = this.cy.edges(`[source="${rel.from}"][target="${rel.to}"]`);
+            edge.style({
+                'line-color': '#DAA520',        // Goldenrod for child arrows
+                'target-arrow-color': '#DAA520'
+            });
+        });
+    }
+}
+
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    window.relationshipVisualizer = new RelationshipVisualizer();
+});
+</script>
+{% endblock %}

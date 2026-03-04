@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo App - Dashboard V2</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .highlight {
+            background-color: #ffeb3b;
+        }
+        #app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            background-color: white;
+        }
+        .version-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 3px 10px;
+            background-color: #28a745;
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .nav-tabs {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="version-tag">Version: 2.0</div>
+    
+    <div id="app-container" class="container">
+        <h1 class="mb-4">Demo Application - Dashboard V2</h1>
+        <p class="lead">This is version 2.0 of the dashboard with different elements. Scan this page to compare with version 1.0.</p>
+        
+        <div class="alert alert-success mb-4">
+            <h4>Welcome, <span id="user-name">User</span>!</h4>
+            <p>You are using the enhanced version 2.0 dashboard.</p>
+        </div>
+        
+        <!-- New navigation tabs - not present in v1 -->
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">Dashboard</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Settings</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact" type="button" role="tab" aria-controls="contact" aria-selected="false">Help</button>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="myTabContent">
+            <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+                <!-- Main content area -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">Interactive Elements</div>
+                            <div class="card-body">
+                                <button class="btn btn-info mb-2" id="toggle-button-v2">Toggle Elements</button>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="option1-v2">
+                                    <label class="form-check-label" for="option1-v2">Option 1</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="option2-v2">
+                                    <label class="form-check-label" for="option2-v2">Option 2</label>
+                                </div>
+                                <select class="form-select mb-2" id="dropdown-v2">
+                                    <option value="">Select an option</option>
+                                    <option value="1">Option 1</option>
+                                    <option value="2">Option 2</option>
+                                    <option value="3">Option 3</option>
+                                    <option value="4">Option 4</option>
+                                </select>
+                                
+                                <!-- New elements in v2 -->
+                                <div class="mt-3">
+                                    <label class="form-label">Rate your experience:</label>
+                                    <div class="btn-group" role="group" aria-label="Rating">
+                                        <input type="radio" class="btn-check" name="rating" id="rating1" autocomplete="off">
+                                        <label class="btn btn-outline-warning" for="rating1">1</label>
+                                        <input type="radio" class="btn-check" name="rating" id="rating2" autocomplete="off">
+                                        <label class="btn btn-outline-warning" for="rating2">2</label>
+                                        <input type="radio" class="btn-check" name="rating" id="rating3" autocomplete="off">
+                                        <label class="btn btn-outline-warning" for="rating3">3</label>
+                                        <input type="radio" class="btn-check" name="rating" id="rating4" autocomplete="off">
+                                        <label class="btn btn-outline-warning" for="rating4">4</label>
+                                        <input type="radio" class="btn-check" name="rating" id="rating5" autocomplete="off">
+                                        <label class="btn btn-outline-warning" for="rating5">5</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-success text-white">Dynamic Content</div>
+                            <div class="card-body" id="dynamic-content-v2">
+                                <p>This content can change dynamically.</p>
+                                <img src="https://via.placeholder.com/150" alt="Placeholder" class="img-fluid rounded" id="dynamic-image-v2">
+                                
+                                <!-- New button in v2 -->
+                                <button class="btn btn-warning mt-2" id="new-feature-button-v2">New Feature</button>
+                                
+                                <!-- New progress bar in v2 -->
+                                <div class="mt-3">
+                                    <label class="form-label">Progress:</label>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-success" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">75%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hidden elements that appear on interaction -->
+                <div id="hidden-elements-v2" style="display: none;">
+                    <div class="alert alert-info">
+                        <h4>New Elements Appeared!</h4>
+                        <p>These elements were not present in the initial scan.</p>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-info text-white">Additional Form</div>
+                                <div class="card-body">
+                                    <form id="additional-form-v2">
+                                        <div class="mb-3">
+                                            <label for="name" class="form-label">Full Name</label>
+                                            <input type="text" class="form-control" id="name-v2">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="email" class="form-label">Email</label>
+                                            <input type="email" class="form-control" id="email-v2">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="phone" class="form-label">Phone Number</label>
+                                            <input type="tel" class="form-control" id="phone-v2">
+                                        </div>
+                                        <button type="submit" class="btn btn-success">Submit</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-dark text-white">Data Table</div>
+                                <div class="card-body">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Name</th>
+                                                <th>Value</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>1</td>
+                                                <td>Item 1</td>
+                                                <td>100</td>
+                                                <td><span class="badge bg-success">Active</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>2</td>
+                                                <td>Item 2</td>
+                                                <td>200</td>
+                                                <td><span class="badge bg-success">Active</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>3</td>
+                                                <td>Item 3</td>
+                                                <td>300</td>
+                                                <td><span class="badge bg-warning">Pending</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                <!-- Settings tab content -->
+                <div class="card">
+                    <div class="card-header">User Settings</div>
+                    <div class="card-body">
+                        <form>
+                            <div class="mb-3">
+                                <label for="displayName" class="form-label">Display Name</label>
+                                <input type="text" class="form-control" id="displayName" value="Demo User">
+                            </div>
+                            <div class="mb-3">
+                                <label for="emailSettings" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="emailSettings" value="demo@example.com">
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="notifications" checked>
+                                <label class="form-check-label" for="notifications">Enable Notifications</label>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="darkMode">
+                                <label class="form-check-label" for="darkMode">Dark Mode</label>
+                            </div>
+                            <button type="button" class="btn btn-primary">Save Settings</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
+                <!-- Help tab content -->
+                <div class="card">
+                    <div class="card-header">Help & Support</div>
+                    <div class="card-body">
+                        <h5>Frequently Asked Questions</h5>
+                        <div class="accordion" id="faqAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingOne">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                        How do I use this demo?
+                                    </button>
+                                </h2>
+                                <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body">
+                                        This demo is designed to showcase the element scanning and comparison features of the test automation service. Scan different pages and compare them to see the differences.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingTwo">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                        What's new in Version 2.0?
+                                    </button>
+                                </h2>
+                                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body">
+                                        Version 2.0 includes a tabbed interface, additional form fields, enhanced styling, a rating system, and more interactive elements to demonstrate the comparison capabilities.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <a href="demo-login.html" class="btn btn-danger" id="logout-button-v2">Logout</a>
+            <a href="demo-dashboard.html" class="btn btn-primary">Back to Version 1.0</a>
+        </div>
+        
+        <div class="alert alert-info mt-4">
+            <h5>Demo Instructions:</h5>
+            <ol>
+                <li>Scan this Version 2.0 dashboard page</li>
+                <li>Compare with the Version 1.0 dashboard scan to see the differences</li>
+                <li>Try clicking on different tabs before scanning to capture different states</li>
+            </ol>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set username from localStorage if available
+            const username = localStorage.getItem('demo-username') || 'Demo User';
+            document.getElementById('user-name').textContent = username;
+            
+            // Toggle button functionality
+            document.getElementById('toggle-button-v2').addEventListener('click', function() {
+                const hiddenElements = document.getElementById('hidden-elements-v2');
+                if (hiddenElements.style.display === 'none') {
+                    hiddenElements.style.display = 'block';
+                    this.textContent = 'Hide Elements';
+                } else {
+                    hiddenElements.style.display = 'none';
+                    this.textContent = 'Toggle Elements';
+                }
+            });
+            
+            // Dropdown change
+            document.getElementById('dropdown-v2').addEventListener('change', function() {
+                const dynamicContent = document.getElementById('dynamic-content-v2');
+                const selectedValue = this.value;
+                
+                if (selectedValue) {
+                    const paragraph = dynamicContent.querySelector('p');
+                    paragraph.textContent = `You selected Option ${selectedValue}`;
+                    paragraph.classList.add('highlight');
+                    
+                    // Change the image based on selection
+                    const img = document.getElementById('dynamic-image-v2');
+                    img.src = `https://via.placeholder.com/150/00${selectedValue}ff`;
+                }
+            });
+            
+            // New feature button
+            document.getElementById('new-feature-button-v2').addEventListener('click', function() {
+                alert('This is a new feature in version 2.0!');
+            });
+            
+            // Option checkboxes
+            document.getElementById('option1-v2').addEventListener('change', function() {
+                const dynamicElements = document.querySelectorAll('p, img, button:not(#logout-button-v2)');
+                if (this.checked) {
+                    dynamicElements.forEach(el => {
+                        el.classList.add('highlight');
+                    });
+                } else {
+                    dynamicElements.forEach(el => {
+                        el.classList.remove('highlight');
+                    });
+                }
+            });
+            
+            document.getElementById('option2-v2').addEventListener('change', function() {
+                const img = document.getElementById('dynamic-image-v2');
+                if (this.checked) {
+                    img.style.border = '3px solid blue';
+                } else {
+                    img.style.border = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

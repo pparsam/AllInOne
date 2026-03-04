@@ -1,0 +1,271 @@
+{% extends "docs/base_docs.html" %}
+
+{% block title %}User Guide - SF All-In-One{% endblock %}
+
+{% block docs_content %}
+<h1><i class="bi bi-person-check"></i> User Guide</h1>
+
+<div class="alert alert-tip">
+    <i class="bi bi-info-circle"></i>
+    <strong>Comprehensive guide</strong> to using all modules in the Salesforce All-In-One Platform.
+</div>
+
+<h2>🔐 Authentication & Setup</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Connecting to Salesforce</h5>
+        <ol>
+            <li>Click <strong>"Connect to Salesforce"</strong> in the navigation bar</li>
+            <li>Enter your Salesforce username and password</li>
+            <li>Click <strong>"Allow"</strong> to authorize the application</li>
+            <li>You'll be redirected back to the platform with a success message</li>
+        </ol>
+        
+        <div class="alert alert-warning">
+            <i class="bi bi-shield-exclamation"></i>
+            <strong>Security Note:</strong> Your credentials are securely stored and encrypted. The platform uses OAuth 2.0 for authentication.
+        </div>
+    </div>
+</div>
+
+<h2>📱 Module Guides</h2>
+
+<!-- Smart Queries Module -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h4><i class="bi bi-chat-dots text-info"></i> Smart Queries Module</h4>
+    </div>
+    <div class="card-body">
+        <p><strong>Purpose:</strong> Convert natural language into SOQL queries for instant data access.</p>
+        
+        <h6>Getting Started:</h6>
+        <ol>
+            <li>Navigate to <strong>Modules → Smart Queries</strong></li>
+            <li>Type your question in plain English (e.g., "Show me all accounts created this month")</li>
+            <li>Click <strong>"Generate Query"</strong> to see the SOQL</li>
+            <li>Click <strong>"Run Query"</strong> to execute and see results</li>
+        </ol>
+        
+        <h6>Example Queries:</h6>
+        <div class="code-block">
+            • "Find contacts with email containing gmail.com"<br>
+            • "Show opportunities closing this quarter with amount over 50000"<br>
+            • "List all cases with high priority created today"<br>
+            • "Get accounts with annual revenue greater than 1000000"
+        </div>
+        
+        <h6>Pro Tips:</h6>
+        <ul>
+            <li>Use specific field names when possible (e.g., "StageName" instead of "stage")</li>
+            <li>Include date ranges for better performance</li>
+            <li>The system learns from successful queries</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Business User Tests Module -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h4><i class="bi bi-cloud-check text-success"></i> Business User Tests Module</h4>
+    </div>
+    <div class="card-body">
+        <p><strong>Purpose:</strong> Test user permissions and run UAT scenarios to ensure proper access control.</p>
+        
+        <h6>Permission Testing:</h6>
+        <ol>
+            <li>Go to <strong>Modules → Business User Tests</strong></li>
+            <li>Select a user from the dropdown</li>
+            <li>Choose an object to test (e.g., Account, Contact, Opportunity)</li>
+            <li>Click <strong>"Test Permissions"</strong> to see detailed results</li>
+        </ol>
+        
+        <h6>Understanding Results:</h6>
+        <div class="row">
+            <div class="col-md-6">
+                <strong>Permission Types:</strong>
+                <ul>
+                    <li>✅ <strong>Create:</strong> Can create new records</li>
+                    <li>✅ <strong>Read:</strong> Can view records</li>
+                    <li>✅ <strong>Edit:</strong> Can modify records</li>
+                    <li>✅ <strong>Delete:</strong> Can delete records</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <strong>Permission Sources:</strong>
+                <ul>
+                    <li><strong>Profile:</strong> Base permissions from user profile</li>
+                    <li><strong>Permission Sets:</strong> Additional permissions granted</li>
+                    <li><strong>Field Security:</strong> Field-level access controls</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h6>Effective Permissions Analysis:</h6>
+        <p>Click <strong>"Analyze Effective Permissions"</strong> for detailed breakdown showing:</p>
+        <ul>
+            <li>Profile baseline permissions</li>
+            <li>Permission sets and their contributions</li>
+            <li>Field-level security settings</li>
+            <li>Final effective permissions with source attribution</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Object Relationships Module -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h4><i class="bi bi-diagram-3 text-warning"></i> Object Relationships Module</h4>
+    </div>
+    <div class="card-body">
+        <p><strong>Purpose:</strong> Visualize and understand Salesforce object relationships and data model.</p>
+        
+        <h6>Using the Visualizer:</h6>
+        <ol>
+            <li>Navigate to <strong>Modules → Object Relationships</strong></li>
+            <li>Select an object from the dropdown (e.g., Account)</li>
+            <li>Choose visualization depth (1-3 levels)</li>
+            <li>Click <strong>"Visualize Relationships"</strong></li>
+        </ol>
+        
+        <h6>View Options:</h6>
+        <div class="row">
+            <div class="col-md-3">
+                <strong>Graph View:</strong><br>
+                Interactive network diagram showing relationships
+            </div>
+            <div class="col-md-3">
+                <strong>Text View:</strong><br>
+                Detailed accordion with object information
+            </div>
+            <div class="col-md-3">
+                <strong>Tree View:</strong><br>
+                Hierarchical tree structure
+            </div>
+            <div class="col-md-3">
+                <strong>Permissions:</strong><br>
+                Permission matrix for all profiles
+            </div>
+        </div>
+        
+        <h6>Graph Controls:</h6>
+        <ul>
+            <li><strong>Fit View:</strong> Zoom to fit all nodes</li>
+            <li><strong>Reset Layout:</strong> Reorganize node positions</li>
+            <li><strong>Export Image:</strong> Save visualization as PNG</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Health Check Module -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h4><i class="bi bi-shield-check text-danger"></i> Health Check Module</h4>
+    </div>
+    <div class="card-body">
+        <p><strong>Purpose:</strong> Monitor Salesforce org changes and maintain system health.</p>
+        
+        <h6>Creating Snapshots:</h6>
+        <ol>
+            <li>Go to <strong>Modules → Health Check</strong></li>
+            <li>Select an object to monitor</li>
+            <li>Click <strong>"Create Snapshot"</strong> to capture current state</li>
+            <li>View snapshot history and compare changes over time</li>
+        </ol>
+        
+        <h6>Health Status Indicators:</h6>
+        <ul>
+            <li>🟢 <strong>Healthy:</strong> No issues detected</li>
+            <li>🟡 <strong>Warning:</strong> Minor issues or recommendations</li>
+            <li>🔴 <strong>Critical:</strong> Significant issues requiring attention</li>
+        </ul>
+        
+        <h6>Monitoring Features:</h6>
+        <ul>
+            <li>Field changes and additions</li>
+            <li>Permission modifications</li>
+            <li>Object configuration updates</li>
+            <li>Risk assessment and recommendations</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Web Scanner Module -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h4><i class="bi bi-search text-primary"></i> Web Element Scanner Module</h4>
+    </div>
+    <div class="card-body">
+        <p><strong>Purpose:</strong> Scan web pages to capture and track UI elements across environments.</p>
+        
+        <h6>Running a Scan:</h6>
+        <ol>
+            <li>Navigate to <strong>Modules → Web Element Scanner</strong></li>
+            <li>Enter the URL you want to scan</li>
+            <li>Provide a descriptive name for the scan</li>
+            <li>Click <strong>"Start Scan"</strong> and wait for completion</li>
+        </ol>
+        
+        <h6>Comparing Scans:</h6>
+        <ul>
+            <li>Select two scans from the history</li>
+            <li>Click <strong>"Compare"</strong> to see differences</li>
+            <li>Review added, removed, and modified elements</li>
+            <li>Export comparison results if needed</li>
+        </ul>
+        
+        <h6>Use Cases:</h6>
+        <ul>
+            <li>Track changes between deployments</li>
+            <li>Compare development vs production environments</li>
+            <li>Monitor UI stability over time</li>
+            <li>Document element locations for testing</li>
+        </ul>
+    </div>
+</div>
+
+<h2>🛠️ Best Practices</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5><i class="bi bi-lightbulb"></i> General Tips</h5>
+                <ul>
+                    <li>Always connect to Salesforce before using modules</li>
+                    <li>Use descriptive names for scans and snapshots</li>
+                    <li>Regular monitoring prevents issues</li>
+                    <li>Export important results for documentation</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5><i class="bi bi-shield-check"></i> Security</h5>
+                <ul>
+                    <li>Log out when finished using the platform</li>
+                    <li>Don't share authentication tokens</li>
+                    <li>Use appropriate user permissions for testing</li>
+                    <li>Review permission changes regularly</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-body text-center">
+        <h5>Need More Help?</h5>
+        <p class="text-muted">Check out our other documentation resources.</p>
+        <a href="{{ url_for('docs.troubleshooting') }}" class="btn btn-danger me-2">
+            <i class="bi bi-tools"></i> Troubleshooting
+        </a>
+        <a href="{{ url_for('docs.api_reference') }}" class="btn btn-outline-warning">
+            <i class="bi bi-code-slash"></i> API Reference
+        </a>
+    </div>
+</div>
+{% endblock %}

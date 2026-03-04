@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block title %}Authentication Configuration{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Authentication Configuration</h2>
+    <p class="lead">Configure authentication settings for scanning login-protected pages</p>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs" id="authTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="standard-tab" data-bs-toggle="tab" data-bs-target="#standard-auth" type="button" role="tab">
+                        Standard Web Apps
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="salesforce-tab" data-bs-toggle="tab" data-bs-target="#salesforce-auth" type="button" role="tab">
+                        Salesforce
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="tab-content" id="authTabsContent">
+                <!-- Standard Web Apps Tab -->
+                <div class="tab-pane fade show active" id="standard-auth" role="tabpanel" aria-labelledby="standard-tab">
+                    <h5>Standard Web Authentication</h5>
+                    <p>Configure authentication for regular websites with login forms.</p>
+                    <div id="standard-auth-status" class="alert d-none mb-3"></div>
+                    
+                    <form id="standard-auth-form" action="{{ url_for('web_scanner.save_standard_auth') }}" method="post">
+                        <div class="mb-3">
+                            <label for="login-url" class="form-label">Login URL</label>
+                            <input type="url" class="form-control" id="login-url" name="login_url" required 
+                                   placeholder="https://example.com/login">
+                            <div class="form-text">The URL of the login page</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        
+                        <div class="accordion mb-3" id="advancedSettingsAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#advancedSettings">
+                                        Advanced Settings
+                                    </button>
+                                </h2>
+                                <div id="advancedSettings" class="accordion-collapse collapse">
+                                    <div class="accordion-body">
+                                        <div class="mb-3">
+                                            <label for="username-selector" class="form-label">Username Field Selector</label>
+                                            <input type="text" class="form-control" id="username-selector" name="username_selector" value="#username">
+                                            <div class="form-text">CSS selector for the username input field</div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="password-selector" class="form-label">Password Field Selector</label>
+                                            <input type="text" class="form-control" id="password-selector" name="password_selector" value="#password">
+                                            <div class="form-text">CSS selector for the password input field</div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="submit-selector" class="form-label">Submit Button Selector</label>
+                                            <input type="text" class="form-control" id="submit-selector" name="submit_selector" 
+                                                   placeholder="CSS selector for the submit button (e.g., button[type='submit'])" required>
+                                            <div class="form-text">CSS selector for the login form's submit button.</div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="success-selector" class="form-label">Success Element Selector (Optional)</label>
+                                            <input type="text" class="form-control" id="success-selector" name="success_selector" 
+                                                   placeholder="CSS selector for an element that appears after successful login">
+                                            <div class="form-text">CSS selector for an element that appears after successful login. Leave empty to use default detection methods.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Save Standard Auth Configuration</button>
+                    </form>
+                </div>
+                
+                <!-- Salesforce Tab -->
+                <div class="tab-pane fade" id="salesforce-auth" role="tabpanel" aria-labelledby="salesforce-tab">
+                    <h5>Salesforce Authentication</h5>
+                    <p>Configure authentication for Salesforce using OAuth.</p>
+                    <div id="salesforce-auth-status" class="alert d-none mb-3"></div>
+                    
+                    {% if salesforce_env %}
+                    <div class="alert alert-info mb-3">
+                        <h6>Environment Variables Detected</h6>
+                        <p>Salesforce credentials are configured in your environment variables.</p>
+                        <form action="{{ url_for('web_scanner.one_click_salesforce_auth') }}" method="post">
+                            <button type="submit" class="btn btn-primary">One-Click Authentication</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                    
+                    <form id="salesforce-auth-form" action="{{ url_for('web_scanner.save_salesforce_auth') }}" method="post">
+                        <div class="mb-3">
+                            <label for="sf-client-id" class="form-label">Consumer Key (Client ID)</label>
+                            <input type="text" class="form-control" id="sf-client-id" name="client_id" required>
+                            <div class="form-text">From your Salesforce Connected App</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sf-client-secret" class="form-label">Consumer Secret (Client Secret)</label>
+                            <input type="password" class="form-control" id="sf-client-secret" name="client_secret" required>
+                            <div class="form-text">From your Salesforce Connected App</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sf-username" class="form-label">Salesforce Username</label>
+                            <input type="text" class="form-control" id="sf-username" name="sf_username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sf-password" class="form-label">Salesforce Password</label>
+                            <input type="password" class="form-control" id="sf-password" name="sf_password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sf-security-token" class="form-label">Security Token</label>
+                            <input type="text" class="form-control" id="sf-security-token" name="security_token">
+                            <div class="form-text">If you've reset your security token, enter it here. Otherwise leave blank.</div>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="sf-sandbox" name="is_sandbox">
+                            <label class="form-check-label" for="sf-sandbox">Use Sandbox Environment</label>
+                            <div class="form-text">Check this if you're connecting to a Salesforce sandbox instance.</div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Save Salesforce Configuration</button>
+                    </form>
+                    
+                    <div class="mt-4">
+                        <h6>Connected App Setup Instructions</h6>
+                        <button class="btn btn-outline-info" type="button" data-bs-toggle="collapse" data-bs-target="#setupInstructions">
+                            Show Instructions
+                        </button>
+                        <div class="collapse mt-2" id="setupInstructions">
+                            <div class="card card-body">
+                                <ol>
+                                    <li>Log in to your Salesforce account</li>
+                                    <li>Go to Setup > App Manager</li>
+                                    <li>Click "New Connected App"</li>
+                                    <li>Fill in the required fields:
+                                        <ul>
+                                            <li>Connected App Name: TestAutomationScanner</li>
+                                            <li>API Name: TestAutomationScanner</li>
+                                            <li>Contact Email: your-email@example.com</li>
+                                        </ul>
+                                    </li>
+                                    <li>Check "Enable OAuth Settings"</li>
+                                    <li>Set Callback URL to: http://localhost:5002/oauth/callback</li>
+                                    <li>Add OAuth Scopes:
+                                        <ul>
+                                            <li>Access and manage your data (api)</li>
+                                            <li>Perform requests on your behalf at any time (refresh_token, offline_access)</li>
+                                        </ul>
+                                    </li>
+                                    <li>Save the app</li>
+                                    <li>Copy the Consumer Key (client_id) and Consumer Secret (client_secret)</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Scan Login-Protected Pages</h5>
+        </div>
+        <div class="card-body">
+            <form id="auth-scan-form" action="{{ url_for('web_scanner.scan_authenticated_page') }}" method="post">
+                <div class="mb-3">
+                    <label for="auth-type" class="form-label">Authentication Type</label>
+                    <select class="form-select" id="auth-type" name="auth_type" required>
+                        <option value="standard">Standard Web App</option>
+                        <option value="salesforce">Salesforce</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="page-url" class="form-label">Page URL to Scan</label>
+                    <input type="url" class="form-control" id="page-url" name="page_url" required
+                           placeholder="https://example.com/protected-page">
+                </div>
+                <div class="mb-3">
+                    <label for="page-name" class="form-label">Page Name</label>
+                    <input type="text" class="form-control" id="page-name" name="page_name" required
+                           placeholder="Dashboard Page">
+                    <div class="form-text">
+                        For cross-environment comparison, use the naming convention: "[Environment] - [Page Name]"<br>
+                        Example: "Production - Dashboard" or "Staging - Dashboard"
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Start Authenticated Scan</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load saved configurations if available
+        fetch('{{ url_for('web_scanner.get_auth_configs') }}')
+            .then(response => response.json())
+            .then(data => {
+                // Populate standard auth form
+                if (data.standard) {
+                    document.getElementById('login-url').value = data.standard.login_url || '';
+                    document.getElementById('username-selector').value = data.standard.username_selector || '';
+                    document.getElementById('password-selector').value = data.standard.password_selector || '';
+                    document.getElementById('submit-selector').value = data.standard.submit_selector || '';
+                    document.getElementById('success-selector').value = data.standard.success_selector || '';
+                    document.getElementById('username').value = data.standard.username || '';
+                    document.getElementById('password').value = data.standard.password || '';
+                    
+                    // Show verification status
+                    const statusDiv = document.getElementById('standard-auth-status');
+                    if (data.standard.verified) {
+                        statusDiv.textContent = 'Authentication verified ✓';
+                        statusDiv.classList.remove('d-none', 'alert-warning');
+                        statusDiv.classList.add('alert-success');
+                    } else if (data.standard.login_url) {
+                        statusDiv.textContent = 'Authentication not verified. Please save configuration to verify.';
+                        statusDiv.classList.remove('d-none', 'alert-success');
+                        statusDiv.classList.add('alert-warning');
+                    }
+                }
+                
+                // Populate salesforce auth form
+                if (data.salesforce) {
+                    document.getElementById('sf-client-id').value = data.salesforce.client_id || '';
+                    document.getElementById('sf-client-secret').value = data.salesforce.client_secret || '';
+                    document.getElementById('sf-username').value = data.salesforce.username || '';
+                    document.getElementById('sf-password').value = data.salesforce.password || '';
+                    document.getElementById('sf-security-token').value = data.salesforce.security_token || '';
+                    document.getElementById('sf-sandbox').checked = data.salesforce.is_sandbox || false;
+                    
+                    // Show verification status
+                    const sfStatusDiv = document.getElementById('salesforce-auth-status');
+                    if (data.salesforce.verified) {
+                        if (data.salesforce.env_managed) {
+                            sfStatusDiv.textContent = 'Salesforce authentication verified using environment variables ✓';
+                        } else {
+                            sfStatusDiv.textContent = 'Salesforce authentication verified ✓';
+                        }
+                        sfStatusDiv.classList.remove('d-none', 'alert-warning');
+                        sfStatusDiv.classList.add('alert-success');
+                        
+                        // If using environment variables, disable the form fields
+                        if (data.salesforce.env_managed) {
+                            document.querySelectorAll('#salesforce-auth-form input').forEach(input => {
+                                input.disabled = true;
+                            });
+                            document.querySelector('#salesforce-auth-form button').disabled = true;
+                            
+                            // Add a note about environment variables
+                            const noteDiv = document.createElement('div');
+                            noteDiv.className = 'alert alert-info mt-3';
+                            noteDiv.textContent = 'Authentication is managed by environment variables. To change settings, update your .env file.';
+                            document.getElementById('salesforce-auth-form').appendChild(noteDiv);
+                        }
+                    } else if (data.salesforce.client_id) {
+                        sfStatusDiv.textContent = 'Salesforce authentication not verified. Please save configuration to verify.';
+                        sfStatusDiv.classList.remove('d-none', 'alert-success');
+                        sfStatusDiv.classList.add('alert-warning');
+                    }
+                }
+            })
+            .catch(error => console.error('Error loading auth configs:', error));
+    });
+</script>
+{% endblock %}

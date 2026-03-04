@@ -1,0 +1,471 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ scan.scan_name }} - Web Element Scanner{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('web_scanner.index') }}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('web_scanner.webpage_detail', webpage_id=scan.webpage_id) }}">{{ scan.webpage.name }}</a></li>
+                <li class="breadcrumb-item active">{{ scan.scan_name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Scan Details</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Scan Name:</strong> {{ scan.scan_name }}</p>
+                        <p><strong>Date:</strong> {{ scan.scan_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                        <p><strong>Elements Found:</strong> {{ scan.elements_count }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Webpage:</strong> <a href="{{ url_for('web_scanner.webpage_detail', webpage_id=scan.webpage_id) }}">{{ scan.webpage.name }}</a></p>
+                        <p><strong>URL:</strong> <a href="{{ scan.webpage.url }}" target="_blank">{{ scan.webpage.url }}</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Screenshot</h4>
+            </div>
+            <div class="card-body">
+                <div class="screenshot-container">
+                    {% if scan.screenshot_path %}
+                        <img src="{{ url_for('static', filename=scan.screenshot_path) }}" alt="Screenshot of {{ scan.webpage.name }}" class="img-fluid">
+                    {% else %}
+                        <div class="alert alert-warning">No screenshot available</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4>Element Distribution</h4>
+            </div>
+            <div class="card-body">
+                <canvas id="elementTypeChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4>Interactive vs Non-Interactive</h4>
+            </div>
+            <div class="card-body">
+                <canvas id="interactivityChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4>Elements ({{ elements|length }})</h4>
+                <div>
+                    <input type="text" id="elementSearch" class="form-control form-control-sm" placeholder="Search elements...">
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Element tabs navigation -->
+                <ul class="nav nav-tabs mb-3" id="elementTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="interactive-tab" data-bs-toggle="tab" 
+                                data-bs-target="#interactive" type="button" role="tab" 
+                                aria-controls="interactive" aria-selected="true">
+                            Interactive Elements ({{ interactive_elements|length }})
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="non-interactive-tab" data-bs-toggle="tab" 
+                                data-bs-target="#non-interactive" type="button" role="tab" 
+                                aria-controls="non-interactive" aria-selected="false">
+                            Non-Interactive Elements ({{ non_interactive_elements|length }})
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="all-tab" data-bs-toggle="tab" 
+                                data-bs-target="#all" type="button" role="tab" 
+                                aria-controls="all" aria-selected="false">
+                            All Elements ({{ elements|length }})
+                        </button>
+                    </li>
+                </ul>
+                
+                <!-- Tab content -->
+                <div class="tab-content" id="elementTabsContent">
+                    <!-- Interactive Elements Tab -->
+                    <div class="tab-pane fade show active" id="interactive" role="tabpanel" aria-labelledby="interactive-tab">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="interactiveElementsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>ID</th>
+                                        <th>Class</th>
+                                        <th>Text</th>
+                                        <th>XPath</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for element in interactive_elements %}
+                                    <tr>
+                                        <td><code>{{ element.element_type }}</code></td>
+                                        <td>{% if element.element_id %}<code>{{ element.element_id }}</code>{% endif %}</td>
+                                        <td>{% if element.element_class %}<code>{{ element.element_class }}</code>{% endif %}</td>
+                                        <td>{{ element.element_text|truncate(30) if element.element_text else '' }}</td>
+                                        <td><code>{{ element.xpath|truncate(30) }}</code></td>
+                                        <td>
+                                            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#elementModal{{ loop.index }}">
+                                                <i class="fas fa-info-circle me-1"></i>View
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Non-Interactive Elements Tab -->
+                    <div class="tab-pane fade" id="non-interactive" role="tabpanel" aria-labelledby="non-interactive-tab">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="nonInteractiveElementsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>ID</th>
+                                        <th>Class</th>
+                                        <th>Text</th>
+                                        <th>XPath</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for element in non_interactive_elements %}
+                                    <tr>
+                                        <td><code>{{ element.element_type }}</code></td>
+                                        <td>{% if element.element_id %}<code>{{ element.element_id }}</code>{% endif %}</td>
+                                        <td>{% if element.element_class %}<code>{{ element.element_class }}</code>{% endif %}</td>
+                                        <td>{{ element.element_text|truncate(30) if element.element_text else '' }}</td>
+                                        <td><code>{{ element.xpath|truncate(30) }}</code></td>
+                                        <td>
+                                            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#elementModal{{ elements.index(element) + 1 }}">
+                                                <i class="fas fa-info-circle me-1"></i>View
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- All Elements Tab -->
+                    <div class="tab-pane fade" id="all" role="tabpanel" aria-labelledby="all-tab">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="allElementsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>ID</th>
+                                        <th>Class</th>
+                                        <th>Text</th>
+                                        <th>XPath</th>
+                                        <th>Interactive</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for element in elements %}
+                                    <tr>
+                                        <td><code>{{ element.element_type }}</code></td>
+                                        <td>{% if element.element_id %}<code>{{ element.element_id }}</code>{% endif %}</td>
+                                        <td>{% if element.element_class %}<code>{{ element.element_class }}</code>{% endif %}</td>
+                                        <td>{{ element.element_text|truncate(30) if element.element_text else '' }}</td>
+                                        <td><code>{{ element.xpath|truncate(30) }}</code></td>
+                                        <td>{% if element.is_interactive() %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+                                        <td>
+                                            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#elementModal{{ loop.index }}">
+                                                <i class="fas fa-info-circle me-1"></i>View
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for element in elements %}
+<!-- Element Detail Modal -->
+<div class="modal fade" id="elementModal{{ loop.index }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Element Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs" id="elementTab{{ loop.index }}" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="basic-tab{{ loop.index }}" data-bs-toggle="tab" 
+                            data-bs-target="#basic{{ loop.index }}" type="button" role="tab" aria-selected="true">Basic</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="attributes-tab{{ loop.index }}" data-bs-toggle="tab" 
+                            data-bs-target="#attributes{{ loop.index }}" type="button" role="tab" aria-selected="false">Attributes</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="css-tab{{ loop.index }}" data-bs-toggle="tab" 
+                            data-bs-target="#css{{ loop.index }}" type="button" role="tab" aria-selected="false">CSS</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="html-tab{{ loop.index }}" data-bs-toggle="tab" 
+                            data-bs-target="#html{{ loop.index }}" type="button" role="tab" aria-selected="false">HTML</button>
+                    </li>
+                </ul>
+                <div class="tab-content pt-3" id="elementTabContent{{ loop.index }}">
+                    <div class="tab-pane fade show active" id="basic{{ loop.index }}" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th style="width: 150px;">Tag</th>
+                                    <td><code>{{ element.element_type }}</code></td>
+                                </tr>
+                                {% if element.element_id %}
+                                <tr>
+                                    <th>ID</th>
+                                    <td><code>{{ element.element_id }}</code></td>
+                                </tr>
+                                {% endif %}
+                                {% if element.element_class %}
+                                <tr>
+                                    <th>Class</th>
+                                    <td><code>{{ element.element_class }}</code></td>
+                                </tr>
+                                {% endif %}
+                                {% if element.element_name %}
+                                <tr>
+                                    <th>Name</th>
+                                    <td><code>{{ element.element_name }}</code></td>
+                                </tr>
+                                {% endif %}
+                                {% if element.type %}
+                                <tr>
+                                    <th>Type</th>
+                                    <td><code>{{ element.type }}</code></td>
+                                </tr>
+                                {% endif %}
+                                {% if element.value %}
+                                <tr>
+                                    <th>Value</th>
+                                    <td><code>{{ element.value }}</code></td>
+                                </tr>
+                                {% endif %}
+                                {% if element.element_text %}
+                                <tr>
+                                    <th>Text</th>
+                                    <td>{{ element.element_text }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <th>XPath</th>
+                                    <td><code>{{ element.xpath }}</code></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="attributes{{ loop.index }}" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 150px;">Attribute</th>
+                                        <th>Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for attr, value in element.get_attributes().items() %}
+                                    <tr>
+                                        <td><code>{{ attr }}</code></td>
+                                        <td><code>{{ value }}</code></td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="2" class="text-center">No additional attributes</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="css{{ loop.index }}" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 150px;">Property</th>
+                                        <th>Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if element.get_styles() %}
+                                        {% for prop, value in element.get_styles().items() %}
+                                        <tr>
+                                            <td><code>{{ prop }}</code></td>
+                                            <td><code>{{ value }}</code></td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="2" class="text-center">No inline CSS properties</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="html{{ loop.index }}" role="tabpanel">
+                        <pre><code class="language-html">{{ element.get_attributes()|tojson(indent=2) }}</code></pre>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Search functionality for all element tables
+        const searchInput = document.getElementById('elementSearch');
+        const tables = [
+            document.getElementById('interactiveElementsTable'),
+            document.getElementById('nonInteractiveElementsTable'),
+            document.getElementById('allElementsTable')
+        ];
+        
+        searchInput.addEventListener('keyup', function() {
+            const term = searchInput.value.toLowerCase();
+            
+            tables.forEach(table => {
+                if (table) {
+                    const rows = table.getElementsByTagName('tr');
+                    
+                    for (let i = 1; i < rows.length; i++) {
+                        const row = rows[i];
+                        const text = row.textContent.toLowerCase();
+                        
+                        if (text.indexOf(term) > -1) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    }
+                }
+            });
+        });
+        
+        // Element Type Chart
+        const elementTypeCtx = document.getElementById('elementTypeChart').getContext('2d');
+        const elementTypeData = {{ element_types|tojson }};
+        
+        const elementTypeChart = new Chart(elementTypeCtx, {
+            type: 'pie',
+            data: {
+                labels: Object.keys(elementTypeData),
+                datasets: [{
+                    label: 'Element Types',
+                    data: Object.values(elementTypeData),
+                    backgroundColor: [
+                        '#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b',
+                        '#5a5c69', '#858796', '#6f42c1', '#20c9a6', '#f8f9fc',
+                        '#d1d3e2', '#7380ec', '#ff7782', '#41f1b6', '#ffbb55',
+                        '#7d8da1', '#dce1eb', '#3a3f51', '#2d3250', '#f2f2f2'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Element Types Distribution'
+                    }
+                }
+            }
+        });
+        
+        // Interactivity Chart
+        const interactivityCtx = document.getElementById('interactivityChart').getContext('2d');
+        const interactivityData = {{ interactivity_counts|tojson }};
+        
+        const interactivityChart = new Chart(interactivityCtx, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(interactivityData),
+                datasets: [{
+                    label: 'Element Interactivity',
+                    data: Object.values(interactivityData),
+                    backgroundColor: [
+                        '#1cc88a', '#4e73df'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Interactive vs Non-Interactive Elements'
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

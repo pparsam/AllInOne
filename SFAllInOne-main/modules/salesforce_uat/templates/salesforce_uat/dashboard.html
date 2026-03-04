@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Business User Tests{% endblock %}
+
+{% block content %}
+<!-- DEBUG: THIS IS THE DASHBOARD PAGE -->
+<div style="display:none;" id="page-identifier">DASHBOARD_PAGE</div>
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-tachometer-alt text-primary"></i> 
+            Business User Tests Dashboard
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-user-shield text-success"></i>
+                    Permission Testing
+                </h5>
+                <p class="card-text">
+                    Automate testing of user permissions across Salesforce objects. Validate that users have appropriate access levels based on their profiles and permission sets.
+                </p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Test CRUD permissions</li>
+                    <li><i class="fas fa-check text-success"></i> Bulk user testing</li>
+                    <li><i class="fas fa-check text-success"></i> Permission source analysis</li>
+                    <li><i class="fas fa-check text-success"></i> Detailed reporting</li>
+                </ul>
+                <a href="{{ url_for('salesforce_uat.permission_test') }}" class="btn btn-success">
+                    <i class="fas fa-play"></i> Start Permission Tests
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i>
+                    Getting Started
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h6>Permission Testing Quick Start:</h6>
+                        <ol>
+                            <li>Click "Start Permission Tests" to access the testing interface</li>
+                            <li>Select users you want to test (or test all users)</li>
+                            <li>Choose Salesforce objects to test permissions against</li>
+                            <li>Select permission types: Read, Create, Edit, Delete</li>
+                            <li>Run tests and view detailed results with permission source analysis</li>
+                        </ol>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="alert alert-info mb-3">
+                            <h6><i class="fas fa-lightbulb"></i> Pro Tip</h6>
+                            <p class="mb-0 small">
+                                Start with testing a few key users on critical objects like Account and Contact to familiarize yourself with the interface.
+                            </p>
+                        </div>
+                        <div class="alert alert-success">
+                            <h6><i class="bi bi-chat-dots"></i> Smart Queries</h6>
+                            <p class="mb-2 small">
+                                Natural language to SOQL queries are now available as a dedicated module!
+                            </p>
+                            <a href="{{ url_for('smart_queries.index') }}" class="btn btn-success btn-sm">
+                                <i class="bi bi-arrow-right"></i> Go to Smart Queries
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                <h5>Multi-User Testing</h5>
+                <p class="small text-muted">Test permissions across multiple users simultaneously</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-chart-bar fa-3x text-success mb-3"></i>
+                <h5>Visual Reports</h5>
+                <p class="small text-muted">Get clear visual reports of permission test results</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-download fa-3x text-info mb-3"></i>
+                <h5>Export Results</h5>
+                <p class="small text-muted">Export test results to CSV for further analysis</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

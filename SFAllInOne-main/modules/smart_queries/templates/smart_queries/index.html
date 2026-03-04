@@ -1,0 +1,862 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Queries - Natural Language to SOQL{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="mb-2">
+                        <i class="bi bi-chat-dots text-primary"></i>
+                        Smart Queries
+                    </h1>
+                    <p class="lead text-muted">Ask questions about your Salesforce data in plain English</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('global_auth.salesforce_connect_page') }}" class="btn btn-outline-info me-2" title="Reconnect to Salesforce">
+                        <i class="fas fa-plug"></i> Reconnect
+                    </a>
+                    <a href="{{ url_for('smart_queries.help_page') }}" class="btn btn-outline-info">
+                        <i class="fas fa-question-circle"></i> Help
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="alerts-container"></div>
+    
+    <!-- Query Input Section -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-search"></i>
+                Query Input
+            </h5>
+        </div>
+        <div class="card-body">
+            <form id="nl-query-form">
+                <div class="form-group">
+                    <label for="nl-query" class="font-weight-bold">Enter your question:</label>
+                    <textarea class="form-control" id="nl-query" rows="3" 
+                              placeholder="Example: Show me all accounts with name containing 'Acme'"></textarea>
+                    <small class="form-text text-muted">
+                        Ask questions like "Show me all contacts created this week" or "Find opportunities over $10,000"
+                    </small>
+                </div>
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-play"></i>
+                        Run Query
+                    </button>
+                    <button type="button" id="refresh-schema" class="btn btn-outline-secondary">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh Schema
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Example Queries Section -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-lightbulb"></i>
+                Example Queries
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle"></i>
+                        Click any example query to try it out. Showing {{ example_queries|length }} example queries.
+                    </small>
+                </div>
+            </div>
+            <div id="example-queries" class="row">
+                {% for query in example_queries %}
+                <div class="col-md-4 col-lg-3 mb-2">
+                    <button class="btn btn-outline-primary btn-sm example-query w-100 text-start" 
+                            data-query="{{ query }}" 
+                            title="{{ query }}">
+                        <i class="fas fa-arrow-right me-1"></i>
+                        <span class="d-inline-block text-truncate" style="max-width: 180px;">
+                            {{ query }}
+                        </span>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Query Interpretation Section -->
+    <div id="interpretation-section" class="d-none">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-search-plus"></i>
+                    Query Interpretation
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Validation Errors Section -->
+                <div id="validation-errors-section" class="d-none mb-3" style="z-index: 1000; position: relative;">
+                    <div class="alert alert-danger alert-dismissible" role="alert" style="background-color: #f8d7da !important; border: 2px solid #dc3545 !important; color: #721c24 !important;">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            SOQL Validation Errors Found
+                        </h6>
+                        <div id="validation-errors-list"></div>
+                        <hr>
+                        <p class="mb-0 small">
+                            <i class="fas fa-lightbulb"></i>
+                            <strong>Tip:</strong> Fix the syntax errors in the SOQL editor below and click "Run Modified Query" to try again.
+                        </p>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+                
+                <!-- Tabs for SOQL and Analysis -->
+                <ul class="nav nav-tabs" id="interpretation-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="soql-tab" data-bs-toggle="tab" href="#soql-results" 
+                           role="tab" aria-controls="soql-results" aria-selected="true">
+                            <i class="fas fa-code"></i> Generated SOQL
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="analysis-tab" data-bs-toggle="tab" href="#analysis-results" 
+                           role="tab" aria-controls="analysis-results" aria-selected="false">
+                            <i class="fas fa-cogs"></i> Query Analysis
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="tab-content mt-3" id="interpretation-tab-content">
+                    <!-- SOQL Tab -->
+                    <div class="tab-pane fade show active" id="soql-results" role="tabpanel" aria-labelledby="soql-tab">
+                        <div class="mb-3">
+                            <label for="soql-editor" class="form-label font-weight-bold">
+                                <i class="fas fa-edit"></i> Edit SOQL Query:
+                            </label>
+                            <textarea class="form-control font-monospace" id="soql-editor" rows="4" 
+                                      placeholder="Generated SOQL will appear here..."></textarea>
+                            <div class="mt-2">
+                                <button type="button" id="run-soql-btn" class="btn btn-primary">
+                                    <i class="fas fa-play"></i> Run Modified Query
+                                </button>
+                                <button type="button" id="reset-soql-btn" class="btn btn-outline-secondary">
+                                    <i class="fas fa-undo"></i> Reset to Original
+                                </button>
+                            </div>
+                        </div>
+                        <div id="soql-display" class="bg-light p-3 rounded"></div>
+                        
+                        <!-- Smart Suggestions Section -->
+                        <div id="suggestions-section" class="d-none mt-3">
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white py-2">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-lightbulb"></i>
+                                        Smart Suggestions
+                                    </h6>
+                                </div>
+                                <div class="card-body py-2">
+                                    <div id="suggestions-list"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Analysis Tab -->
+                    <div class="tab-pane fade" id="analysis-results" role="tabpanel" aria-labelledby="analysis-tab">
+                        <div id="parsed-display" class="bg-light p-3 rounded"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Query Results Section -->
+    <div id="results-section" class="d-none">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-table"></i>
+                    Query Results
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="query-results"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // Handle form submission
+    $('#nl-query-form').submit(function(e) {
+        e.preventDefault();
+        
+        var query = $('#nl-query').val().trim();
+        if (!query) {
+            showAlert('Please enter a query', 'warning');
+            return;
+        }
+        
+        // Show loading state
+        var submitBtn = $(this).find('button[type="submit"]');
+        var originalText = submitBtn.html();
+        submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Processing...').prop('disabled', true);
+        
+        // Hide previous results and clear alerts
+        $('#results-section').addClass('d-none');
+        $('#interpretation-section').addClass('d-none');
+        $('#alerts-container').empty(); // Clear previous alerts
+        hideValidationErrors(); // Clear previous validation errors
+        
+        // Make API request
+        $.ajax({
+            url: '{{ url_for("smart_queries.process_query") }}',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({query: query}),
+            success: function(response) {
+                if (response.success) {
+                    // Show results
+                    $('#query-results').html(response.html.results);
+                    $('#soql-display').html(response.html.soql);
+                    $('#parsed-display').html(response.html.parsed);
+                    
+                    // Populate the SOQL editor with the generated query
+                    if (response.soql) {
+                        $('#soql-editor').val(response.soql);
+                        // Store original SOQL for reset functionality
+                        $('#soql-editor').data('original-soql', response.soql);
+                    }
+                    
+                    $('#results-section').removeClass('d-none');
+                    $('#interpretation-section').removeClass('d-none');
+                    
+                    // Clear any previous query comparison since this is a new successful query
+                    $('#query-comparison').remove();
+                    
+                    // Update example queries if provided
+                    if (response.example_queries && response.example_queries.length > 0) {
+                        updateExampleQueries(response.example_queries);
+                    }
+                    
+                    // Show success message
+                    showAlert(`Query executed successfully! Found ${response.total_size || 0} records.`, 'success');
+                    
+                    // Prepare suggestions array
+                    var allSuggestions = [];
+                    
+                    // Add corrections as suggestions if any
+                    if (response.corrections_made && response.corrections_made.length > 0) {
+                        allSuggestions.push('✅ Query automatically corrected:');
+                        response.corrections_made.forEach(function(correction) {
+                            allSuggestions.push('• ' + correction);
+                        });
+                    }
+                    
+                    // Add regular suggestions if any
+                    if (response.suggestions && response.suggestions.length > 0) {
+                        if (allSuggestions.length > 0) {
+                            // No empty spacing needed
+                        }
+                        allSuggestions = allSuggestions.concat(response.suggestions);
+                    }
+                    
+                    // Show suggestions in the interpreter section
+                    if (allSuggestions.length > 0) {
+                        displaySuggestions(allSuggestions);
+                    } else {
+                        hideSuggestions();
+                    }
+                } else {
+                    console.log('Query failed, checking for validation errors...');
+                    console.log('Validation errors:', response.validation_errors);
+                    
+                    // Show validation errors in Smart Suggestions instead of separate alert
+                    if (response.validation_errors && response.validation_errors.length > 0) {
+                        console.log('Displaying validation errors in Smart Suggestions:', response.validation_errors);
+                        
+                        // Show interpretation section so user can see and edit the SOQL
+                        $('#interpretation-section').removeClass('d-none');
+                        
+                        // Populate SOQL editor with the problematic query if available
+                        if (response.soql) {
+                            $('#soql-editor').val(response.soql);
+                            $('#soql-editor').data('original-soql', response.soql);
+                        }
+                        
+                        // Create suggestions array with validation errors
+                        var allSuggestions = [];
+                        
+                        // Add validation errors as suggestions with error styling
+                        allSuggestions.push('❌ Validation Errors Found:');
+                        response.validation_errors.forEach(function(error) {
+                            allSuggestions.push('• ' + error);
+                        });
+                        
+                        // Add corrections if any
+                        if (response.corrections_made && response.corrections_made.length > 0) {
+                            allSuggestions.push(''); // spacing
+                            allSuggestions.push('✅ Corrections Applied:');
+                            response.corrections_made.forEach(function(correction) {
+                                allSuggestions.push('• ' + correction);
+                            });
+                        }
+                        
+                        // Add regular suggestions if any
+                        if (response.suggestions && response.suggestions.length > 0) {
+                            allSuggestions.push(''); // spacing
+                            allSuggestions.push('💡 Suggestions:');
+                            response.suggestions.forEach(function(suggestion) {
+                                allSuggestions.push('• ' + suggestion);
+                            });
+                        }
+                        
+                        // Show original and corrected query comparison if corrections were made
+                        if (response.corrections_made && response.corrections_made.length > 0 && response.original_soql && response.soql !== response.original_soql) {
+                            var comparisonHtml = '<div id="query-comparison" class="mt-2">' +
+                                '<div class="d-flex justify-content-between align-items-center mb-2">' +
+                                '<small class="text-muted"><strong>Query Correction Applied</strong></small>' +
+                                '<button type="button" class="btn btn-sm btn-outline-secondary" onclick="$(\"#query-comparison\").remove()">' +
+                                '<i class="fas fa-times"></i> Close' +
+                                '</button>' +
+                                '</div>' +
+                                '<div class="row">' +
+                                '<div class="col-md-6">' +
+                                '<div class="card border-warning">' +
+                                '<div class="card-header bg-warning text-dark py-2">' +
+                                '<small><strong><i class="fas fa-exclamation-triangle"></i> Original Query</strong></small>' +
+                                '</div>' +
+                                '<div class="card-body p-2">' +
+                                '<code class="text-muted small">' + response.original_soql + '</code>' +
+                                '</div>' +
+                                '</div>' +
+                                '</div>' +
+                                '<div class="col-md-6">' +
+                                '<div class="card border-success">' +
+                                '<div class="card-header bg-success text-white py-2">' +
+                                '<small><strong><i class="fas fa-check-circle"></i> Corrected Query</strong></small>' +
+                                '</div>' +
+                                '<div class="card-body p-2">' +
+                                '<code class="text-success small">' + response.soql + '</code>' +
+                                '</div>' +
+                                '</div>' +
+                                '</div>' +
+                                '</div>' +
+                                '</div>';
+                            $('#soql-display').html(comparisonHtml);
+                        } else if (response.suggested_soql && response.suggested_soql !== response.soql) {
+                            var suggestionHtml = '<div class="alert alert-info mt-2">' +
+                                '<strong>Suggested correction:</strong><br>' +
+                                '<code>' + response.suggested_soql + '</code><br>' +
+                                '<button type="button" class="btn btn-sm btn-primary mt-2" id="apply-suggestion-btn">' +
+                                'Apply Suggested Query</button>' +
+                                '</div>';
+                            $('#soql-display').html(suggestionHtml);
+                            
+                            // Add click handler for the suggestion button
+                            $('#apply-suggestion-btn').off('click').on('click', function() {
+                                applySuggestedQuery(response.suggested_soql);
+                            });
+                        } else if (response.soql) {
+                            $('#soql-display').html('<div class="bg-light p-3 rounded"><code>' + response.soql + '</code></div>');
+                        }
+                        
+                        // Display all in Smart Suggestions
+                        displaySuggestions(allSuggestions);
+                        
+                        // Hide the separate validation errors section since we're using Smart Suggestions
+                        hideValidationErrors();
+                        
+                        // Exit early - don't show general error alert for validation errors
+                        return;
+                    }
+                    
+                    // Check if login is required first
+                    if (response.requires_login) {
+                        // Show authentication-specific error message with action button
+                        var authErrorHtml = 'Your Salesforce session has expired. Please reconnect to continue. ' +
+                            '<br><br>' +
+                            '<a href="{{ url_for("global_auth.salesforce_connect_page") }}" class="btn btn-primary btn-sm mt-2">' +
+                            '<i class="fas fa-plug"></i> Reconnect to Salesforce' +
+                            '</a> ' +
+                            '<button type="button" class="btn btn-secondary btn-sm mt-2" onclick="location.reload()">' +
+                            '<i class="fas fa-refresh"></i> Refresh Page' +
+                            '</button>';
+                        
+                        showAlert(authErrorHtml, 'warning');
+                        
+                        // Auto-redirect after 5 seconds (longer than before to let user read)
+                        setTimeout(function() {
+                            window.location.href = '{{ url_for("global_auth.salesforce_connect_page") }}';
+                        }, 5000);
+                    } else {
+                        // Show general error alert only for non-validation, non-auth errors
+                        hideValidationErrors();
+                        showAlert(response.error || 'Query failed', 'danger');
+                    }
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Query error:', error);
+                
+                // Check if it's an authentication error (401)
+                if (xhr.status === 401) {
+                    var authErrorHtml = 'Your Salesforce session has expired. Please reconnect to continue. ' +
+                        '<br><br>' +
+                        '<a href="{{ url_for("global_auth.salesforce_connect_page") }}" class="btn btn-primary btn-sm mt-2">' +
+                        '<i class="fas fa-plug"></i> Reconnect to Salesforce' +
+                        '</a> ' +
+                        '<button type="button" class="btn btn-secondary btn-sm mt-2" onclick="location.reload()">' +
+                        '<i class="fas fa-refresh"></i> Refresh Page' +
+                        '</button>';
+                    
+                    showAlert(authErrorHtml, 'warning');
+                    
+                    // Auto-redirect after 5 seconds
+                    setTimeout(function() {
+                        window.location.href = '{{ url_for("global_auth.salesforce_connect_page") }}';
+                    }, 5000);
+                } else {
+                    showAlert('Error processing query. Please try again.', 'danger');
+                }
+            },
+            complete: function() {
+                // Restore button state
+                submitBtn.html(originalText).prop('disabled', false);
+            }
+        });
+    });
+    
+    // Handle refresh schema button
+    $('#refresh-schema').click(function() {
+        var btn = $(this);
+        var originalText = btn.html();
+        btn.html('<i class="fas fa-spinner fa-spin"></i> Refreshing...').prop('disabled', true);
+        
+        $.ajax({
+            url: '{{ url_for("smart_queries.refresh_schema") }}',
+            method: 'POST',
+            success: function(response) {
+                if (response.success) {
+                    showAlert('Schema refreshed successfully!', 'success');
+                } else {
+                    showAlert(response.error || 'Failed to refresh schema', 'danger');
+                    
+                    if (response.requires_login) {
+                        setTimeout(function() {
+                            window.location.href = '{{ url_for("salesforce_uat.index") }}';
+                        }, 2000);
+                    }
+                }
+            },
+            error: function() {
+                showAlert('Error refreshing schema. Please try again.', 'danger');
+            },
+            complete: function() {
+                btn.html(originalText).prop('disabled', false);
+            }
+        });
+    });
+    
+    // Handle example queries
+    $(document).on('click', '.example-query', function(e) {
+        e.preventDefault();
+        var query = $(this).data('query');
+        $('#nl-query').val(query);
+        $('#nl-query-form').submit();
+    });
+    
+    // Handle Run Modified Query button
+    $('#run-soql-btn').click(function() {
+        var modifiedSoql = $('#soql-editor').val().trim();
+        if (!modifiedSoql) {
+            showAlert('Please enter a SOQL query to run', 'warning');
+            return;
+        }
+        
+        // Clear previous alerts, validation errors, and query comparisons
+        $('#alerts-container').empty();
+        hideValidationErrors();
+        $('#query-comparison').remove();
+        
+        // Show loading state
+        var btn = $(this);
+        var originalText = btn.html();
+        btn.html('<i class="fas fa-spinner fa-spin"></i> Running...').prop('disabled', true);
+        
+        // Make API request to run the modified SOQL
+        $.ajax({
+            url: '{{ url_for("smart_queries.run_soql") }}',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({soql: modifiedSoql}),
+            success: function(response) {
+                console.log('SOQL Response:', response);
+                console.log('SOQL Response success:', response.success);
+                if (response.success) {
+                    console.log('Taking SUCCESS path');
+                    // Update only the results section
+                    $('#query-results').html(response.html.results);
+                    // Show the results section
+                    $('#results-section').removeClass('d-none');
+                    
+                    // Clear any previous query comparison since this is a new successful query
+                    $('#query-comparison').remove();
+                    
+                    let message = `Modified query executed successfully! Found ${response.total_size || 0} records.`;
+                    
+                    showAlert(message, 'success');
+                    
+                    // Hide any previous validation errors
+                    hideValidationErrors();
+                    
+                    // Show original and corrected query comparison if corrections were made
+                    if (response.corrections_made && response.corrections_made.length > 0 && response.original_soql && response.soql !== response.original_soql) {
+                        var comparisonHtml = '<div id="query-comparison" class="mt-2">' +
+                            '<div class="d-flex justify-content-between align-items-center mb-2">' +
+                            '<small class="text-muted"><strong>Query Correction Applied</strong></small>' +
+                            '<button type="button" class="btn btn-sm btn-outline-secondary" onclick="$(\"#query-comparison\").remove()">' +
+                            '<i class="fas fa-times"></i> Close' +
+                            '</button>' +
+                            '</div>' +
+                            '<div class="row">' +
+                            '<div class="col-md-6">' +
+                            '<div class="card border-warning">' +
+                            '<div class="card-header bg-warning text-dark py-2">' +
+                            '<small><strong><i class="fas fa-exclamation-triangle"></i> Original Query</strong></small>' +
+                            '</div>' +
+                            '<div class="card-body p-2">' +
+                            '<code class="text-muted small">' + response.original_soql + '</code>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>' +
+                            '<div class="col-md-6">' +
+                            '<div class="card border-success">' +
+                            '<div class="card-header bg-success text-white py-2">' +
+                            '<small><strong><i class="fas fa-check-circle"></i> Corrected Query</strong></small>' +
+                            '</div>' +
+                            '<div class="card-body p-2">' +
+                            '<code class="text-success small">' + response.soql + '</code>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>';
+                        $('#soql-display').html(comparisonHtml);
+                    }
+                    
+                    // Prepare suggestions array
+                    var allSuggestions = [];
+                    
+                    // Add corrections as suggestions if any
+                    if (response.corrections_made && response.corrections_made.length > 0) {
+                        allSuggestions.push('✅ Query automatically corrected:');
+                        response.corrections_made.forEach(function(correction) {
+                            allSuggestions.push('• ' + correction);
+                        });
+                    }
+                    
+                    // Add regular suggestions if any
+                    if (response.suggestions && response.suggestions.length > 0) {
+                        if (allSuggestions.length > 0) {
+                            // No empty spacing needed
+                        }
+                        allSuggestions = allSuggestions.concat(response.suggestions);
+                    }
+                    
+                    // Show suggestions in the interpreter section
+                    if (allSuggestions.length > 0) {
+                        displaySuggestions(allSuggestions);
+                    } else {
+                        hideSuggestions();
+                    }
+                } else {
+                    console.log('Taking FAILURE path - calling handleQueryError');
+                    handleQueryError(response);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('SOQL execution error:', error);
+                
+                // Check if it's an authentication error (401)
+                if (xhr.status === 401) {
+                    var authErrorHtml = 'Your Salesforce session has expired. Please reconnect to continue. ' +
+                        '<br><br>' +
+                        '<a href="{{ url_for("global_auth.salesforce_connect_page") }}" class="btn btn-primary btn-sm mt-2">' +
+                        '<i class="fas fa-plug"></i> Reconnect to Salesforce' +
+                        '</a> ' +
+                        '<button type="button" class="btn btn-secondary btn-sm mt-2" onclick="location.reload()">' +
+                        '<i class="fas fa-refresh"></i> Refresh Page' +
+                        '</button>';
+                    
+                    showAlert(authErrorHtml, 'warning');
+                    
+                    // Auto-redirect after 5 seconds
+                    setTimeout(function() {
+                        window.location.href = '{{ url_for("global_auth.salesforce_connect_page") }}';
+                    }, 5000);
+                } else {
+                    showAlert('Error executing modified query. Please check your SOQL syntax.', 'danger');
+                }
+            },
+            complete: function() {
+                btn.html(originalText).prop('disabled', false);
+            }
+        });
+    });
+    
+    // Handle Reset SOQL button
+    $('#reset-soql-btn').click(function() {
+        var originalSoql = $('#soql-editor').data('original-soql');
+        if (originalSoql) {
+            $('#soql-editor').val(originalSoql);
+            showAlert('SOQL query reset to original', 'info');
+        } else {
+            showAlert('No original query to reset to', 'warning');
+        }
+    });
+    
+    // Helper function to handle query errors with suggestions
+    function handleQueryError(response) {
+        console.log('handleQueryError called with:', response);
+        let errorMessage = response.error || 'Modified query failed';
+        
+        console.log('Checking for validation errors:', response.validation_errors);
+        // Show validation errors in Smart Suggestions instead of separate alert
+        if (response.validation_errors && response.validation_errors.length > 0) {
+            console.log('Found validation errors, adding to Smart Suggestions');
+            
+            // Show interpretation section so user can see the suggestions
+            $('#interpretation-section').removeClass('d-none');
+            console.log('Showing interpretation section for validation errors');
+            
+            // Create suggestions array with validation errors
+            var allSuggestions = [];
+            
+            // Add validation errors as suggestions with error styling
+            allSuggestions.push('❌ Validation Errors Found:');
+            response.validation_errors.forEach(function(error) {
+                allSuggestions.push('• ' + error);
+            });
+            
+            // Add corrections if any
+            if (response.corrections_made && response.corrections_made.length > 0) {
+                allSuggestions.push(''); // spacing
+                allSuggestions.push('✅ Corrections Applied:');
+                response.corrections_made.forEach(function(correction) {
+                    allSuggestions.push('• ' + correction);
+                });
+            }
+            
+            // Add regular suggestions if any
+            if (response.suggestions && response.suggestions.length > 0) {
+                allSuggestions.push(''); // spacing
+                allSuggestions.push('💡 Suggestions:');
+                response.suggestions.forEach(function(suggestion) {
+                    allSuggestions.push('• ' + suggestion);
+                });
+            }
+            
+            // Display all in Smart Suggestions
+            displaySuggestions(allSuggestions);
+            
+            // Hide the separate validation errors section since we're using Smart Suggestions
+            hideValidationErrors();
+            
+            // Don't show top alert for validation errors
+            return; // Exit early, don't show top alert
+        } else {
+            console.log('No validation errors found, hiding validation errors section');
+            hideValidationErrors();
+        }
+        
+        // If we have a suggested corrected query, show it
+        if (response.suggested_soql && response.suggested_soql !== response.original_soql) {
+            errorMessage += '<br><br><strong>Suggested correction:</strong><br>';
+            errorMessage += '<div class="bg-light p-2 rounded mt-2">';
+            errorMessage += '<code>' + response.suggested_soql + '</code>';
+            errorMessage += '</div>';
+            errorMessage += '<button type="button" class="btn btn-sm btn-primary mt-2" onclick="applySuggestedQuery(\'' + response.suggested_soql.replace(/'/g, "\\'") + '\')">Apply Suggested Query</button>';
+        }
+        
+        // Show corrections that were attempted
+        if (response.corrections_made && response.corrections_made.length > 0) {
+            errorMessage += '<br><br><strong>Corrections attempted:</strong><ul>';
+            response.corrections_made.forEach(function(correction) {
+                errorMessage += '<li>' + correction + '</li>';
+            });
+            errorMessage += '</ul>';
+        }
+        
+        showAlert(errorMessage, 'danger');
+        
+        // Show general suggestions in the interpreter section
+        if (response.suggestions && response.suggestions.length > 0) {
+            displaySuggestions(response.suggestions);
+        }
+        
+        // Handle login requirement
+        if (response.requires_login) {
+            setTimeout(function() {
+                window.location.href = '{{ url_for("global_auth.salesforce_connect_page") }}';
+            }, 3000);
+        }
+    }
+    
+    // Function to apply suggested query
+    function applySuggestedQuery(suggestedSoql) {
+        $('#soql-editor').val(suggestedSoql);
+        showAlert('Suggested query applied. Click "Run Modified Query" to execute.', 'info');
+    }
+    
+
+    
+    // Helper function to show alerts
+    function showAlert(message, type) {
+        var alertHtml = `
+            <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        `;
+        
+        $('#alerts-container').html(alertHtml);
+        
+        // Auto-dismiss after 5 seconds for success messages
+        if (type === 'success') {
+            setTimeout(function() {
+                $('.alert').fadeOut();
+            }, 5000);
+        }
+    }
+    
+    // Helper function to update example queries
+    function updateExampleQueries(queries) {
+        var container = $('#example-queries');
+        container.empty();
+        
+        queries.forEach(function(query) {
+            var queryHtml = '<div class="col-md-6 col-lg-4 mb-2">' +
+                '<button class="btn btn-outline-primary btn-sm example-query w-100 text-left" ' +
+                'data-query="' + query + '">' +
+                '<i class="fas fa-arrow-right"></i> ' +
+                query +
+                '</button>' +
+                '</div>';
+            container.append(queryHtml);
+        });
+    }
+    
+    // Function to display suggestions in the interpreter section
+    function displaySuggestions(suggestions) {
+        var suggestionsList = $('#suggestions-list');
+        suggestionsList.empty();
+        
+        suggestions.forEach(function(suggestion, index) {
+            // Skip empty suggestions (used for spacing)
+            if (suggestion.trim() === '') {
+                suggestionsList.append('<div style="height: 10px;"></div>');
+                return;
+            }
+            
+            // Determine styling based on suggestion type
+            var badgeClass = 'bg-info';
+            var textClass = 'text-muted';
+            var badgeText = (index + 1);
+            
+            if (suggestion.includes('❌')) {
+                badgeClass = 'bg-danger';
+                textClass = 'text-danger fw-bold';
+                badgeText = '❌';
+            } else if (suggestion.includes('✅')) {
+                badgeClass = 'bg-success';
+                textClass = 'text-success fw-bold';
+                badgeText = '✅';
+            } else if (suggestion.includes('💡')) {
+                badgeClass = 'bg-primary';
+                textClass = 'text-primary fw-bold';
+                badgeText = '💡';
+            } else if (suggestion.startsWith('•')) {
+                // Sub-items don't get numbered badges
+                badgeText = '';
+                badgeClass = 'bg-transparent';
+            }
+            
+            var suggestionHtml = '<div class="mb-2">' +
+                '<div class="d-flex align-items-start">';
+                
+            if (badgeText !== '') {
+                suggestionHtml += '<span class="badge ' + badgeClass + ' me-2 mt-1">' + badgeText + '</span>';
+            } else {
+                suggestionHtml += '<div class="me-4"></div>'; // Spacing for sub-items
+            }
+            
+            suggestionHtml += '<div class="flex-grow-1">' +
+                '<small class="' + textClass + '">' + suggestion + '</small>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+            suggestionsList.append(suggestionHtml);
+        });
+        
+        $('#suggestions-section').removeClass('d-none');
+    }
+    
+    // Function to hide suggestions section
+    function hideSuggestions() {
+        $('#suggestions-section').addClass('d-none');
+    }
+    
+    // Function to display validation errors in the dedicated section
+    function displayValidationErrors(validationErrors) {
+        console.log('displayValidationErrors called with:', validationErrors);
+        var errorsList = $('#validation-errors-list');
+        console.log('Found validation errors list element:', errorsList.length);
+        errorsList.empty();
+        
+        if (validationErrors && validationErrors.length > 0) {
+            var errorsHtml = '<div class="mb-2">';
+            validationErrors.forEach(function(error, index) {
+                errorsHtml += '<div class="d-flex align-items-start mb-2">' +
+                    '<span class="badge bg-danger me-2 mt-1">' + (index + 1) + '</span>' +
+                    '<div class="flex-grow-1">' +
+                    '<strong class="text-danger">' + error + '</strong>' +
+                    '</div>' +
+                    '</div>';
+            });
+            errorsHtml += '</div>';
+            errorsList.html(errorsHtml);
+            console.log('Setting validation errors HTML:', errorsHtml);
+            console.log('Validation errors section before removeClass:', $('#validation-errors-section').hasClass('d-none'));
+            $('#validation-errors-section').removeClass('d-none');
+            console.log('Validation errors section after removeClass:', $('#validation-errors-section').hasClass('d-none'));
+            console.log('Validation errors section is visible:', $('#validation-errors-section').is(':visible'));
+            
+            // Validation errors are now displayed in Smart Suggestions instead
+        }
+    }
+    
+    // Function to hide validation errors section
+    function hideValidationErrors() {
+        console.log('hideValidationErrors called - hiding validation errors section');
+        $('#validation-errors-section').addClass('d-none');
+        $('#validation-errors-list').empty();
+    }
+});
+</script>
+{% endblock %}

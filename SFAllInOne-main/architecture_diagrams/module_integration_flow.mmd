@@ -1,0 +1,44 @@
+graph LR
+    subgraph "User Journey"
+        U1[User Accesses<br/>Main Dashboard] --> U2[Selects Module]
+        U2 --> U3[Authenticates<br/>if Required]
+        U3 --> U4[Uses Module<br/>Features]
+        U4 --> U5[Views Results<br/>& Analysis]
+    end
+    
+    subgraph "Web Scanner Flow"
+        WS1[Enter Target URL] --> WS2[Configure Scan<br/>Parameters]
+        WS2 --> WS3[Execute Selenium<br/>Scan]
+        WS3 --> WS4[Store Results<br/>in Database]
+        WS4 --> WS5[Compare with<br/>Previous Scans]
+        WS5 --> WS6[Generate Change<br/>Report]
+    end
+    
+    subgraph "UAT Testing Flow"
+        UAT1[Salesforce OAuth<br/>Authentication] --> UAT2[Select Users<br/>& Objects]
+        UAT2 --> UAT3[Choose Test Type:<br/>Bulk or Enhanced]
+        UAT3 --> UAT4[Execute Permission<br/>Analysis]
+        UAT4 --> UAT5[Display Results<br/>with Source Attribution]
+    end
+    
+    subgraph "Relationship Visualizer Flow"
+        REL1[Select Salesforce<br/>Object] --> REL2[Choose Visualization<br/>Depth & Type]
+        REL2 --> REL3[Fetch Metadata<br/>from Salesforce]
+        REL3 --> REL4[Render Interactive<br/>Graph/Text/Tree View]
+        REL4 --> REL5[Export or Analyze<br/>Relationships]
+    end
+    
+    U2 --> WS1
+    U2 --> UAT1
+    U2 --> REL1
+    
+    %% Styling
+    classDef user fill:#e1f5fe
+    classDef scanner fill:#f3e5f5
+    classDef uat fill:#e8f5e8
+    classDef rel fill:#fff3e0
+    
+    class U1,U2,U3,U4,U5 user
+    class WS1,WS2,WS3,WS4,WS5,WS6 scanner
+    class UAT1,UAT2,UAT3,UAT4,UAT5 uat
+    class REL1,REL2,REL3,REL4,REL5 rel

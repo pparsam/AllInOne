@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesforce All In One Platform v3.0 - README</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px;
+            background: linear-gradient(135deg, #1976D2 0%, #42A5F5 100%);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(25, 118, 210, 0.3);
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .version-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 15px;
+            display: inline-block;
+        }
+        
+        h1 {
+            color: #1976D2;
+            border-bottom: 3px solid #1976D2;
+            padding-bottom: 10px;
+            font-size: 2.2em;
+            margin: 40px 0 20px 0;
+        }
+        
+        h2 {
+            color: #1976D2;
+            border-left: 4px solid #1976D2;
+            padding-left: 15px;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            font-size: 1.6em;
+            background: #F8F9FA;
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+        
+        h3 {
+            color: #424242;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            font-size: 1.3em;
+        }
+        
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .module-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .module-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .module-card h3 {
+            color: #1976D2;
+            margin-top: 0;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+        }
+        
+        .module-card ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .module-card li {
+            margin: 8px 0;
+            color: #555;
+        }
+        
+        .overview-list {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        
+        .overview-list ol {
+            margin: 0;
+            padding-left: 25px;
+        }
+        
+        .overview-list li {
+            margin: 12px 0;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+        
+        .prerequisites {
+            background: #FFF3E0;
+            border-left: 4px solid #FF9800;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .installation {
+            background: #E8F5E8;
+            border-left: 4px solid #4CAF50;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .code-block {
+            background: #f4f4f4;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        .highlight-box {
+            background: #E3F2FD;
+            border: 1px solid #BBDEFB;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .new-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        
+        ul, ol {
+            padding-left: 25px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        .emoji {
+            font-size: 1.2em;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 Salesforce All In One Platform v3.0</h1>
+        <div class="version-badge">Documentation Version: v3.2.0 - Updated January 29, 2026</div>
+        <p style="font-size: 1.2em; margin-top: 20px;">A comprehensive unified Flask-based platform providing powerful Salesforce testing, analytics, and automation capabilities.</p>
+    </div>
+
+    <h1><span class="emoji">🎯</span>Overview</h1>
+    <div class="overview-list">
+        <p style="font-size: 1.1em; margin-bottom: 20px;"><strong>This platform provides eight powerful modules:</strong></p>
+        <ol>
+            <li><strong>Web Element Scanner</strong> - Scan web pages, track element changes, and compare across environments</li>
+            <li><strong>Business User Tests</strong> - Automated permission testing and user access analysis for Salesforce</li>
+            <li><strong>Smart Queries</strong> - Natural language to SOQL conversion for business users</li>
+            <li><strong>Object Relationships</strong> - Interactive visualization of Salesforce object relationships and data models</li>
+            <li><strong>Salesforce Health Check</strong> - Proactive object change monitoring and risk assessment</li>
+            <li><strong>Dynamics NLP SQL</strong> - Natural language processing for MS Dynamics 365 SQL query generation <span class="new-badge">NEW</span></li>
+            <li><strong>Global Authentication</strong> - Unified authentication system across all modules <span class="new-badge">NEW</span></li>
+            <li><strong>Documentation Hub</strong> - Integrated documentation and help system <span class="new-badge">NEW</span></li>
+        </ol>
+    </div>
+
+    <h1><span class="emoji">✨</span>Features</h1>
+    
+    <div class="module-grid">
+        <div class="module-card">
+            <h3>1. Web Element Scanner</h3>
+            <ul>
+                <li>🔍 Automated web page element scanning</li>
+                <li>📊 Visual comparison of scans with interactive charts</li>
+                <li>🌍 Cross-environment comparison</li>
+                <li>🔐 Authentication support (Salesforce & Standard Web Auth)</li>
+                <li>📸 Screenshot capture</li>
+                <li>🎯 Interactive vs non-interactive element categorization</li>
+            </ul>
+        </div>
+
+        <div class="module-card">
+            <h3>2. Business User Tests</h3>
+            <ul>
+                <li>🔐 Effective permission analysis (Profile + Permission Sets + Field Security)</li>
+                <li>👥 Bulk user and object testing</li>
+                <li>📋 Permission source attribution (why users have access)</li>
+                <li>🔍 Detailed permission breakdown with visual indicators</li>
+                <li>📤 Export results to CSV</li>
+                <li>🔄 Real-time progress tracking</li>
+            </ul>
+        </div>
+
+        <div class="module-card">
+            <h3>3. Smart Queries</h3>
+            <ul>
+                <li>💬 Natural language to SOQL conversion</li>
+                <li>🤖 Advanced NLP engine with intelligent object/field recognition</li>
+                <li>📝 Query history and learning system</li>
+                <li>⚡ Real-time query execution</li>
+                <li>📊 Interactive result display with export capabilities</li>
+                <li>🎯 25+ example queries for inspiration</li>
+            </ul>
+        </div>
+
+        <div class="module-card">
+            <h3>4. Object Relationships</h3>
+            <ul>
+                <li>🕸️ Interactive graph visualization of object relationships</li>
+                <li>📋 Multiple view modes (Graph, Text, Tree, Permissions)</li>
+                <li>🔍 Relationship depth control</li>
+                <li>📊 Permission matrix showing profile-level CRUD access</li>
+                <li>💾 Export capabilities (Image, Data)</li>
+                <li>📱 Responsive design with mobile support</li>
+            </ul>
+        </div>
+
+        <div class="module-card">
+            <h3>5. Salesforce Health Check</h3>
+            <ul>
+                <li>🔍 Object change detection and monitoring</li>
+                <li>⚠️ Risk assessment (Low, Moderate, High)</li>
+                <li>🎯 Predictive issue analysis</li>
+                <li>📸 Snapshot management for baseline comparisons</li>
+                <li>📊 Visual risk analytics and health overview</li>
+                <li>🧪 Test scenario generation based on changes</li>
+            </ul>
+        </div>
+
+        <div class="module-card">
+            <h3>6. Dynamics NLP SQL <span class="new-badge">NEW</span></h3>
+            <ul>
+                <li>💬 Natural language to SQL conversion for MS Dynamics 365</li>
+                <li>🤖 Advanced NLP engine with Dynamics schema recognition</li>
+                <li>📝 Query history and learning system</li>
+                <li>⚡ Real-time SQL execution and validation</li>
+                <li>📊 Interactive result display with export capabilities</li>
+                <li>🔐 Secure database connections and query sanitization</li>
+            </ul>
+        </div>
+
+        <div class="module-card">
+            <h3>7. Global Authentication <span class="new-badge">NEW</span></h3>
+            <ul>
+                <li>🔐 Unified authentication across all platform modules</li>
+                <li>🔄 Single sign-on (SSO) capabilities</li>
+                <li>👥 User session management and security</li>
+                <li>🛡️ Role-based access control</li>
+                <li>📊 Authentication analytics and monitoring</li>
+                <li>🔑 Multi-factor authentication support</li>
+            </ul>
+        </div>
+
+        <div class="module-card">
+            <h3>8. Documentation Hub <span class="new-badge">NEW</span></h3>
+            <ul>
+                <li>📚 Integrated help system and user guides</li>
+                <li>🔍 Searchable documentation with examples</li>
+                <li>📖 Interactive tutorials and walkthroughs</li>
+                <li>📋 API documentation and code samples</li>
+                <li>🎯 Context-sensitive help within modules</li>
+                <li>📱 Mobile-responsive documentation interface</li>
+            </ul>
+        </div>
+    </div>
+
+    <h1><span class="emoji">📋</span>Prerequisites</h1>
+    <div class="prerequisites">
+        <ul>
+            <li><strong>Python 3.8+</strong></li>
+            <li><strong>Chrome browser and ChromeDriver</strong> (for web scanning)</li>
+            <li><strong>Salesforce Developer/Admin access</strong> (for Salesforce features)</li>
+            <li><strong>Salesforce Connected App</strong> (for OAuth)</li>
+        </ul>
+    </div>
+
+    <h1><span class="emoji">🚀</span>Installation</h1>
+    <div class="installation">
+        <h3>1. Clone or navigate to the project directory</h3>
+        <div class="code-block">cd c:\Sfallinone_v3</div>
+
+        <h3>2. Create a virtual environment (recommended)</h3>
+        <div class="code-block">python -m venv venv<br>venv\Scripts\activate  # On Windows</div>
+
+        <h3>3. Install dependencies</h3>
+        <div class="code-block">pip install -r requirements.txt</div>
+
+        <h3>4. Configure environment variables</h3>
+        <p>Copy <code>.env.example</code> to <code>.env</code> and update with your credentials:</p>
+        <div class="code-block">copy .env.example .env</div>
+    </div>
+
+    <div class="highlight-box">
+        <h3><span class="emoji">🌐</span>Access Your Application</h3>
+        <p><strong>Main Dashboard:</strong> <a href="http://localhost:5003" style="color: #1976D2;">http://localhost:5003</a></p>
+        <p>Once installed and running, you can access all 8 modules from the main dashboard!</p>
+    </div>
+
+    <h1><span class="emoji">📚</span>Documentation</h1>
+    <div class="highlight-box">
+        <p><strong>Complete Documentation:</strong> Open <a href="DOCUMENTATION_INDEX.html" style="color: #1976D2;">DOCUMENTATION_INDEX.html</a> for the full documentation guide with all module details, examples, and troubleshooting information.</p>
+    </div>
+
+    <footer style="text-align: center; margin-top: 50px; padding: 20px; color: #666; border-top: 1px solid #e0e0e0;">
+        <p><em>Salesforce All In One Platform v3.0 - Comprehensive testing, analytics, and automation solution</em></p>
+        <p><em>For support and updates, refer to the documentation or contact your system administrator</em></p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Cross-Environment Comparison - Web Element Scanner{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('web_scanner.index') }}">Home</a></li>
+                <li class="breadcrumb-item active">Cross-Environment Comparison</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Compare Across Environments</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">
+                    <i class="fas fa-info-circle me-2"></i>
+                    This feature allows you to compare the same page across different environments (e.g., Production vs. Test).
+                    Pages are grouped by name pattern using the format "<strong>[Environment] - [Page Name]</strong>".
+                </p>
+                
+                <form action="{{ url_for('web_scanner.cross_environment_compare') }}" method="post">
+                    <div class="row">
+                        <div class="col-md-5 mb-3">
+                            <label for="webpage1_id" class="form-label">First Webpage (Baseline)</label>
+                            <select class="form-select" id="webpage1_id" name="webpage1_id" required>
+                                <option value="">Select a webpage...</option>
+                                {% for webpage in webpages %}
+                                    {% set env, page_name = parse_webpage_name(webpage.name) %}
+                                    <option value="{{ webpage.id }}">{{ webpage.name }} ({{ env }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-5 mb-3">
+                            <label for="webpage2_id" class="form-label">Second Webpage (Compare To)</label>
+                            <select class="form-select" id="webpage2_id" name="webpage2_id" required>
+                                <option value="">Select a webpage...</option>
+                                {% for webpage in webpages %}
+                                    {% set env, page_name = parse_webpage_name(webpage.name) %}
+                                    <option value="{{ webpage.id }}">{{ webpage.name }} ({{ env }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end mb-3">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-exchange-alt me-2"></i>Compare
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if grouped_webpages %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Pages Grouped by Name</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">
+                    <i class="fas fa-layer-group me-2"></i>
+                    Pages with the same name across different environments are grouped together.
+                </p>
+                
+                <div class="accordion" id="pageGroupsAccordion">
+                    {% for page_name, pages in grouped_webpages.items() %}
+                        {% if pages|length > 1 %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading{{ loop.index }}">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                        data-bs-target="#collapse{{ loop.index }}" aria-expanded="false" 
+                                        aria-controls="collapse{{ loop.index }}">
+                                    {{ page_name }} ({{ pages|length }} environments)
+                                </button>
+                            </h2>
+                            <div id="collapse{{ loop.index }}" class="accordion-collapse collapse" 
+                                 aria-labelledby="heading{{ loop.index }}" data-bs-parent="#pageGroupsAccordion">
+                                <div class="accordion-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Environment</th>
+                                                    <th>Full Name</th>
+                                                    <th>URL</th>
+                                                    <th>Scans</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for webpage in pages %}
+                                                    {% set env, _ = parse_webpage_name(webpage.name) %}
+                                                    <tr>
+                                                        <td><span class="badge bg-info">{{ env }}</span></td>
+                                                        <td>{{ webpage.name }}</td>
+                                                        <td>
+                                                            <a href="{{ webpage.url }}" target="_blank" class="text-truncate d-inline-block" style="max-width: 200px;">
+                                                                {{ webpage.url }}
+                                                            </a>
+                                                        </td>
+                                                        <td>{{ webpage.scans|length }}</td>
+                                                        <td>
+                                                            <a href="{{ url_for('web_scanner.webpage_detail', webpage_id=webpage.id) }}" class="btn btn-sm btn-info">
+                                                                <i class="fas fa-eye me-1"></i>View
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                    {% if pages|length >= 2 %}
+                                        <div class="mt-3">
+                                            <form action="{{ url_for('web_scanner.cross_environment_compare') }}" method="post">
+                                                <div class="row">
+                                                    <div class="col-md-5 mb-3">
+                                                        <label for="env1_{{ loop.index }}" class="form-label">First Environment</label>
+                                                        <select class="form-select" id="env1_{{ loop.index }}" name="webpage1_id" required>
+                                                            {% for webpage in pages %}
+                                                                {% set env, _ = parse_webpage_name(webpage.name) %}
+                                                                <option value="{{ webpage.id }}">{{ env }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-5 mb-3">
+                                                        <label for="env2_{{ loop.index }}" class="form-label">Second Environment</label>
+                                                        <select class="form-select" id="env2_{{ loop.index }}" name="webpage2_id" required>
+                                                            {% for webpage in pages %}
+                                                                {% set env, _ = parse_webpage_name(webpage.name) %}
+                                                                <option value="{{ webpage.id }}" {% if loop.index == 2 %}selected{% endif %}>{{ env }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-2 d-flex align-items-end mb-3">
+                                                        <button type="submit" class="btn btn-success w-100">
+                                                            <i class="fas fa-exchange-alt me-2"></i>Compare
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

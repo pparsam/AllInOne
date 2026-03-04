@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .docs-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        padding: 2rem;
+        margin: 2rem 0;
+    }
+    
+    .docs-nav {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .docs-content h1 {
+        color: #0d6efd;
+        border-bottom: 3px solid #0d6efd;
+        padding-bottom: 0.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .docs-content h2 {
+        color: #495057;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .docs-content h3 {
+        color: #6c757d;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .code-block {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1rem;
+        margin: 1rem 0;
+        font-family: 'Courier New', monospace;
+        overflow-x: auto;
+    }
+    
+    .feature-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin: 1rem 0;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+    }
+    
+    .feature-card h3 {
+        color: white !important;
+        font-weight: bold;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .feature-card p {
+        color: white !important;
+        margin-bottom: 0;
+        font-size: 1rem;
+    }
+    
+    .step-number {
+        background: #0d6efd;
+        color: white;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 0.5rem;
+    }
+    
+    .docs-sidebar {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+    }
+    
+    .docs-sidebar .nav-link {
+        color: #495057;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        margin-bottom: 0.25rem;
+        transition: all 0.3s ease;
+    }
+    
+    .docs-sidebar .nav-link:hover,
+    .docs-sidebar .nav-link.active {
+        background: #0d6efd;
+        color: white;
+    }
+    
+    .alert-tip {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        border: none;
+        border-radius: 10px;
+    }
+    
+    .alert-warning {
+        background: linear-gradient(135deg, #ffc107, #fd7e14);
+        color: white;
+        border: none;
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar Navigation -->
+        <div class="col-lg-3">
+            <div class="docs-sidebar">
+                <h5 class="mb-3">
+                    <i class="bi bi-book"></i> Documentation
+                </h5>
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="{{ url_for('docs.quick_start') }}">
+                        <i class="bi bi-play-circle"></i> Quick Start
+                    </a>
+                    <a class="nav-link" href="{{ url_for('docs.case_study') }}">
+                        <i class="bi bi-file-text"></i> Case Study
+                    </a>
+                    <a class="nav-link" href="{{ url_for('docs.user_guide') }}">
+                        <i class="bi bi-person-check"></i> User Guide
+                    </a>
+                    <a class="nav-link" href="{{ url_for('docs.api_reference') }}">
+                        <i class="bi bi-code-slash"></i> API Reference
+                    </a>
+                    <a class="nav-link" href="{{ url_for('docs.troubleshooting') }}">
+                        <i class="bi bi-tools"></i> Troubleshooting
+                    </a>
+                </nav>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <div class="docs-container">
+                <div class="docs-content">
+                    {% block docs_content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesforce All In One Platform - Architecture Diagrams</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #1976D2 0%, #42A5F5 100%);
+            color: white;
+            border-radius: 10px;
+        }
+        
+        .diagram-container {
+            background: white;
+            margin: 30px 0;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .diagram-title {
+            color: #1976D2;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .diagram-description {
+            color: #666;
+            margin-bottom: 20px;
+            text-align: center;
+            font-style: italic;
+        }
+        
+        .mermaid {
+            text-align: center;
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏗️ System Architecture Diagrams</h1>
+        <h2>Salesforce All In One Platform v3.0</h2>
+        <p>Visual representation of system architecture and data flows</p>
+    </div>
+    
+    <div class="diagram-container">
+        <div class="diagram-title">System Architecture Overview</div>
+        <div class="diagram-description">
+            Complete system architecture showing all modules, layers, and external integrations
+        </div>
+        <div class="mermaid">
+graph TB
+    subgraph "Salesforce All In One Platform v3.0"
+        subgraph "Frontend Layer"
+            UI[Web Interface<br/>Bootstrap 5 + JavaScript]
+            VIZ[Cytoscape.js<br/>Visualization Engine]
+        end
+        
+        subgraph "Application Layer"
+            FLASK[Flask Application<br/>Blueprint Architecture]
+            
+            subgraph "Module 1"
+                WS[Web Scanner<br/>Module]
+                WSR[Scanner Routes]
+                WSS[Scanner Service]
+            end
+            
+            subgraph "Module 2"
+                UAT[Salesforce UAT<br/>Testing Module]
+                UATR[UAT Routes]
+                EPA[Effective Permission<br/>Analyzer]
+                PT[Permission Tester]
+            end
+            
+            subgraph "Module 3"
+                REL[Relationship<br/>Visualizer Module]
+                RELR[Relationship Routes]
+                RS[Relationship Service]
+            end
+        end
+        
+        subgraph "Data Layer"
+            DB[(SQLite Database<br/>Web Scanner Data)]
+            CACHE[In-Memory Cache<br/>Salesforce Metadata]
+        end
+        
+        subgraph "External APIs"
+            SF[Salesforce REST API<br/>OAuth 2.0]
+            WEB[Target Web Applications<br/>Selenium WebDriver]
+        end
+    end
+    
+    UI --> FLASK
+    VIZ --> FLASK
+    FLASK --> WS
+    FLASK --> UAT
+    FLASK --> REL
+    
+    WS --> WSR
+    WSR --> WSS
+    WSS --> WEB
+    WSS --> DB
+    
+    UAT --> UATR
+    UATR --> EPA
+    UATR --> PT
+    EPA --> SF
+    PT --> SF
+    
+    REL --> RELR
+    RELR --> RS
+    RS --> SF
+    RS --> CACHE
+    
+    classDef frontend fill:#e1f5fe
+    classDef application fill:#f3e5f5
+    classDef data fill:#e8f5e8
+    classDef external fill:#fff3e0
+    
+    class UI,VIZ frontend
+    class FLASK,WS,UAT,REL,WSR,WSS,UATR,EPA,PT,RELR,RS application
+    class DB,CACHE data
+    class SF,WEB external
+        </div>
+    </div>
+    
+    <div class="diagram-container">
+        <div class="diagram-title">Permission Analysis Flow</div>
+        <div class="diagram-description">
+            Detailed flow showing how effective permissions are analyzed and presented to users
+        </div>
+        <div class="mermaid">
+graph TD
+    START[User Selects<br/>User & Object] --> AUTH{Salesforce<br/>Authenticated?}
+    AUTH -->|No| LOGIN[OAuth 2.0<br/>Login Flow]
+    LOGIN --> AUTH
+    AUTH -->|Yes| ANALYZE[Effective Permission<br/>Analyzer]
+    
+    ANALYZE --> PROFILE[Query Profile<br/>Permissions]
+    ANALYZE --> PERMSETS[Query Permission<br/>Set Assignments]
+    ANALYZE --> FIELDS[Query Field<br/>Permissions]
+    
+    PROFILE --> CALC[Calculate Effective<br/>Permissions]
+    PERMSETS --> CALC
+    FIELDS --> CALC
+    
+    CALC --> SOURCES[Determine Permission<br/>Sources]
+    SOURCES --> RENDER[Render Professional<br/>UI with Breakdown]
+    
+    RENDER --> RESULT[User Sees:<br/>✅ Create: Profile<br/>✅ Read: Permission Set<br/>❌ Delete: No Access]
+    
+    classDef process fill:#e3f2fd
+    classDef decision fill:#fff3e0
+    classDef result fill:#e8f5e8
+    
+    class START,ANALYZE,PROFILE,PERMSETS,FIELDS,CALC,SOURCES,RENDER process
+    class AUTH decision
+    class LOGIN,RESULT result
+        </div>
+    </div>
+    
+    <div class="diagram-container">
+        <div class="diagram-title">Module Integration Flow</div>
+        <div class="diagram-description">
+            User journey and workflow across all three platform modules
+        </div>
+        <div class="mermaid">
+graph LR
+    subgraph "User Journey"
+        U1[User Accesses<br/>Main Dashboard] --> U2[Selects Module]
+        U2 --> U3[Authenticates<br/>if Required]
+        U3 --> U4[Uses Module<br/>Features]
+        U4 --> U5[Views Results<br/>& Analysis]
+    end
+    
+    subgraph "Web Scanner Flow"
+        WS1[Enter Target URL] --> WS2[Configure Scan<br/>Parameters]
+        WS2 --> WS3[Execute Selenium<br/>Scan]
+        WS3 --> WS4[Store Results<br/>in Database]
+        WS4 --> WS5[Compare with<br/>Previous Scans]
+        WS5 --> WS6[Generate Change<br/>Report]
+    end
+    
+    subgraph "UAT Testing Flow"
+        UAT1[Salesforce OAuth<br/>Authentication] --> UAT2[Select Users<br/>& Objects]
+        UAT2 --> UAT3[Choose Test Type:<br/>Bulk or Enhanced]
+        UAT3 --> UAT4[Execute Permission<br/>Analysis]
+        UAT4 --> UAT5[Display Results<br/>with Source Attribution]
+    end
+    
+    subgraph "Relationship Visualizer Flow"
+        REL1[Select Salesforce<br/>Object] --> REL2[Choose Visualization<br/>Depth & Type]
+        REL2 --> REL3[Fetch Metadata<br/>from Salesforce]
+        REL3 --> REL4[Render Interactive<br/>Graph/Text/Tree View]
+        REL4 --> REL5[Export or Analyze<br/>Relationships]
+    end
+    
+    U2 --> WS1
+    U2 --> UAT1
+    U2 --> REL1
+    
+    classDef user fill:#e1f5fe
+    classDef scanner fill:#f3e5f5
+    classDef uat fill:#e8f5e8
+    classDef rel fill:#fff3e0
+    
+    class U1,U2,U3,U4,U5 user
+    class WS1,WS2,WS3,WS4,WS5,WS6 scanner
+    class UAT1,UAT2,UAT3,UAT4,UAT5 uat
+    class REL1,REL2,REL3,REL4,REL5 rel
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p><strong>Architecture Diagrams Generated:</strong> October 09, 2025 at 11:00 AM</p>
+        <p><strong>Platform Version:</strong> Salesforce All In One Platform v3.0.0</p>
+        <p><em>These diagrams provide a comprehensive view of the system architecture and data flows</em></p>
+    </div>
+    
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true
+            }
+        });
+    </script>
+</body>
+</html>
+    

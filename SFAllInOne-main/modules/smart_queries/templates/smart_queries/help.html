@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Queries - Help & Documentation{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="mb-2">
+                        <i class="fas fa-question-circle text-info"></i>
+                        Smart Queries Help
+                    </h1>
+                    <p class="lead text-muted">Learn how to use natural language to query your Salesforce data</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('smart_queries.index') }}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Smart Queries
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Start Guide -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">
+                <i class="fas fa-rocket"></i>
+                Quick Start Guide
+            </h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>1. Ask Natural Questions</h5>
+                    <p>Type your question in plain English, just like you would ask a colleague.</p>
+                    <div class="bg-light p-3 rounded mb-3">
+                        <code>"Show me all accounts created this week"</code>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h5>2. Get Instant Results</h5>
+                    <p>Smart Queries converts your question to SOQL and executes it automatically.</p>
+                    <div class="bg-light p-3 rounded mb-3">
+                        <code>SELECT Id, Name FROM Account WHERE CreatedDate = THIS_WEEK</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Supported Query Types -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-info text-white">
+            <h4 class="mb-0">
+                <i class="fas fa-list"></i>
+                Supported Query Types
+            </h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-search text-primary"></i> Basic Queries</h5>
+                    <ul>
+                        <li><strong>Show/List/Find:</strong> "Show me all contacts"</li>
+                        <li><strong>Get/Retrieve:</strong> "Get all opportunities"</li>
+                        <li><strong>Display:</strong> "Display all accounts"</li>
+                    </ul>
+                    
+                    <h5><i class="fas fa-filter text-success"></i> Filtered Queries</h5>
+                    <ul>
+                        <li><strong>Contains:</strong> "Find accounts with name containing 'Acme'"</li>
+                        <li><strong>Equals:</strong> "Show contacts where status equals 'Active'"</li>
+                        <li><strong>Greater/Less:</strong> "List opportunities over $10,000"</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5><i class="fas fa-calendar text-warning"></i> Date Queries</h5>
+                    <ul>
+                        <li><strong>This week:</strong> "Show records created this week"</li>
+                        <li><strong>Last month:</strong> "Find cases from last month"</li>
+                        <li><strong>Today:</strong> "List tasks created today"</li>
+                    </ul>
+                    
+                    <h5><i class="fas fa-sort text-info"></i> Sorting & Limits</h5>
+                    <ul>
+                        <li><strong>Order by:</strong> "Show accounts ordered by name"</li>
+                        <li><strong>Limit:</strong> "Show me top 10 opportunities"</li>
+                        <li><strong>Recent:</strong> "Show me recent contacts"</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Example Queries -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">
+                <i class="fas fa-lightbulb"></i>
+                Example Queries by Object
+            </h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-building text-primary"></i> Accounts</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><code>"Show me all accounts"</code></li>
+                        <li class="mb-2"><code>"Find accounts with type 'Customer'"</code></li>
+                        <li class="mb-2"><code>"List accounts created this month"</code></li>
+                        <li class="mb-2"><code>"Show accounts in California"</code></li>
+                    </ul>
+                    
+                    <h5><i class="fas fa-user text-info"></i> Contacts</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><code>"Show me all contacts"</code></li>
+                        <li class="mb-2"><code>"Find contacts with gmail email"</code></li>
+                        <li class="mb-2"><code>"List contacts created today"</code></li>
+                        <li class="mb-2"><code>"Show contacts from Acme Corp"</code></li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5><i class="fas fa-handshake text-success"></i> Opportunities</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><code>"Show me all opportunities"</code></li>
+                        <li class="mb-2"><code>"Find opportunities over $50,000"</code></li>
+                        <li class="mb-2"><code>"List closed won opportunities"</code></li>
+                        <li class="mb-2"><code>"Show opportunities closing this quarter"</code></li>
+                    </ul>
+                    
+                    <h5><i class="fas fa-ticket-alt text-warning"></i> Cases</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><code>"Show me all cases"</code></li>
+                        <li class="mb-2"><code>"Find high priority cases"</code></li>
+                        <li class="mb-2"><code>"List open cases"</code></li>
+                        <li class="mb-2"><code>"Show cases created yesterday"</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tips and Best Practices -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-warning text-dark">
+            <h4 class="mb-0">
+                <i class="fas fa-tips"></i>
+                Tips & Best Practices
+            </h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-check-circle text-success"></i> Do's</h5>
+                    <ul>
+                        <li>Use clear, simple language</li>
+                        <li>Be specific about what you want</li>
+                        <li>Use standard Salesforce object names</li>
+                        <li>Include relevant filters and conditions</li>
+                        <li>Try the example queries first</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5><i class="fas fa-times-circle text-danger"></i> Don'ts</h5>
+                    <ul>
+                        <li>Don't use overly complex sentences</li>
+                        <li>Avoid ambiguous terms</li>
+                        <li>Don't mix multiple objects in one query</li>
+                        <li>Avoid very large result sets without limits</li>
+                        <li>Don't use technical SOQL syntax</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Troubleshooting -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-danger text-white">
+            <h4 class="mb-0">
+                <i class="fas fa-wrench"></i>
+                Troubleshooting
+            </h4>
+        </div>
+        <div class="card-body">
+            <div class="accordion" id="troubleshootingAccordion">
+                <div class="card">
+                    <div class="card-header" id="headingOne">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#collapseOne">
+                                Query not working as expected?
+                            </button>
+                        </h5>
+                    </div>
+                    <div id="collapseOne" class="collapse show" data-parent="#troubleshootingAccordion">
+                        <div class="card-body">
+                            <ul>
+                                <li>Try refreshing the schema using the "Refresh Schema" button</li>
+                                <li>Use more specific object and field names</li>
+                                <li>Check the "Analysis" tab to see how your query was interpreted</li>
+                                <li>Try one of the example queries first</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header" id="headingTwo">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#collapseTwo">
+                                Getting authentication errors?
+                            </button>
+                        </h5>
+                    </div>
+                    <div id="collapseTwo" class="collapse" data-parent="#troubleshootingAccordion">
+                        <div class="card-body">
+                            <ul>
+                                <li>Your Salesforce session may have expired</li>
+                                <li>Try logging out and logging back in</li>
+                                <li>Check your Salesforce permissions</li>
+                                <li>Contact your Salesforce administrator if issues persist</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header" id="headingThree">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#collapseThree">
+                                No results returned?
+                            </button>
+                        </h5>
+                    </div>
+                    <div id="collapseThree" class="collapse" data-parent="#troubleshootingAccordion">
+                        <div class="card-body">
+                            <ul>
+                                <li>Check if the object has any records</li>
+                                <li>Verify your filter conditions are correct</li>
+                                <li>Try a broader query without filters first</li>
+                                <li>Check your user permissions for the object</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Technical Details -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-secondary text-white">
+            <h4 class="mb-0">
+                <i class="fas fa-cog"></i>
+                Technical Details
+            </h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>How It Works</h5>
+                    <ol>
+                        <li><strong>Natural Language Processing:</strong> Your question is analyzed using advanced NLP techniques</li>
+                        <li><strong>Schema Mapping:</strong> Objects and fields are identified from your Salesforce schema</li>
+                        <li><strong>SOQL Generation:</strong> A valid SOQL query is automatically constructed</li>
+                        <li><strong>Query Execution:</strong> The query is executed against your Salesforce org</li>
+                        <li><strong>Result Formatting:</strong> Results are formatted for easy viewing</li>
+                    </ol>
+                </div>
+                <div class="col-md-6">
+                    <h5>Supported Features</h5>
+                    <ul>
+                        <li>✅ Basic SELECT queries</li>
+                        <li>✅ WHERE conditions (equals, contains, greater than, etc.)</li>
+                        <li>✅ Date filters (today, this week, last month, etc.)</li>
+                        <li>✅ ORDER BY clauses</li>
+                        <li>✅ LIMIT clauses</li>
+                        <li>✅ Standard and custom objects</li>
+                        <li>✅ Standard and custom fields</li>
+                        <li>❌ JOIN queries (relationships)</li>
+                        <li>❌ Aggregate functions (COUNT, SUM, etc.)</li>
+                        <li>❌ Subqueries</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

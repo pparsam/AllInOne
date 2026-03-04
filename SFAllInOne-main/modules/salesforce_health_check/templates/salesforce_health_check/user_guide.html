@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+
+{% block title %}Health Check User Guide{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0">🏥 Salesforce Health Check - User Guide</h1>
+                    <p class="text-muted">Learn how to monitor object changes and assess risks</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('salesforce_health_check.index') }}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Start -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">🚀 Quick Start Guide</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Step 1: Create Baseline Snapshot</h6>
+                            <ol>
+                                <li>Select an object (e.g., Account)</li>
+                                <li>Click <strong>"Create Snapshot"</strong></li>
+                                <li>Wait for "Snapshot created" message</li>
+                                <li>This creates your baseline for comparison</li>
+                            </ol>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Step 2: Monitor Changes</h6>
+                            <ol>
+                                <li>Make changes to the object in Salesforce</li>
+                                <li>Come back and click <strong>"Quick Health Check"</strong></li>
+                                <li>View detected changes and risk assessment</li>
+                                <li>Follow recommendations and test scenarios</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Understanding Results -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">📊 Understanding Your Results</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="alert alert-success">
+                                <h6 class="alert-heading">✅ "0 Changes" = Good News!</h6>
+                                <p class="mb-0">When you see "0" changes, it means:</p>
+                                <ul class="mb-0">
+                                    <li>No risky changes detected</li>
+                                    <li>Object is stable</li>
+                                    <li>No immediate testing needed</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="alert alert-warning">
+                                <h6 class="alert-heading">⚠️ "Baseline Created" Message</h6>
+                                <p class="mb-0">This happens when:</p>
+                                <ul class="mb-0">
+                                    <li>First time checking an object</li>
+                                    <li>No previous snapshot exists</li>
+                                    <li>System creates reference point</li>
+                                    <li>Run health check again to see changes</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="alert alert-danger">
+                                <h6 class="alert-heading">🚨 Changes Detected</h6>
+                                <p class="mb-0">When changes are found:</p>
+                                <ul class="mb-0">
+                                    <li>Risk level assigned (Low/Moderate/High)</li>
+                                    <li>Specific changes listed</li>
+                                    <li>Test scenarios generated</li>
+                                    <li>Recommendations provided</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- What Gets Monitored -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">🔍 What Gets Monitored</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="card border-primary">
+                                <div class="card-header bg-primary text-white text-center">
+                                    <h6 class="mb-0">Fields</h6>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li>✅ New fields added</li>
+                                        <li>❌ Fields removed</li>
+                                        <li>⚠️ Required field changes</li>
+                                        <li>📝 Label changes</li>
+                                        <li>🔧 Data type changes</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-success">
+                                <div class="card-header bg-success text-white text-center">
+                                    <h6 class="mb-0">Lightning Pages</h6>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li>📄 New pages created</li>
+                                        <li>🗑️ Pages removed</li>
+                                        <li>✏️ Page modifications</li>
+                                        <li>🧩 Component changes</li>
+                                        <li>🏷️ Label updates</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-warning">
+                                <div class="card-header bg-warning text-dark text-center">
+                                    <h6 class="mb-0">Page Layouts</h6>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li>📋 New layouts</li>
+                                        <li>❌ Layouts removed</li>
+                                        <li>🔄 Section changes</li>
+                                        <li>📍 Field positioning</li>
+                                        <li>👥 Profile assignments</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white text-center">
+                                    <h6 class="mb-0">Compact Layouts</h6>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li>📱 Mobile view changes</li>
+                                        <li>🎯 Highlight panel updates</li>
+                                        <li>➕ New compact layouts</li>
+                                        <li>➖ Removed layouts</li>
+                                        <li>🔧 Field selections</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Risk Levels -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">⚖️ Risk Assessment Levels</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="alert alert-danger">
+                                <h6 class="alert-heading text-danger">🔴 HIGH RISK</h6>
+                                <p><strong>Examples:</strong></p>
+                                <ul>
+                                    <li>Field deletions</li>
+                                    <li>Making fields required</li>
+                                    <li>Layout removals</li>
+                                    <li>Data type changes</li>
+                                </ul>
+                                <p><strong>Impact:</strong> Potential data loss, broken integrations, user workflow disruption</p>
+                                <p><strong>Action:</strong> Comprehensive testing required before deployment</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="alert alert-warning">
+                                <h6 class="alert-heading text-warning">🟡 MODERATE RISK</h6>
+                                <p><strong>Examples:</strong></p>
+                                <ul>
+                                    <li>New field additions</li>
+                                    <li>Layout modifications</li>
+                                    <li>New Lightning pages</li>
+                                    <li>Component changes</li>
+                                </ul>
+                                <p><strong>Impact:</strong> User experience changes, potential workflow adjustments needed</p>
+                                <p><strong>Action:</strong> Focused testing on affected areas</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="alert alert-success">
+                                <h6 class="alert-heading text-success">🟢 LOW RISK</h6>
+                                <p><strong>Examples:</strong></p>
+                                <ul>
+                                    <li>Label changes</li>
+                                    <li>Help text updates</li>
+                                    <li>Cosmetic modifications</li>
+                                    <li>Description changes</li>
+                                </ul>
+                                <p><strong>Impact:</strong> Minimal user impact, mostly cosmetic</p>
+                                <p><strong>Action:</strong> Basic verification sufficient</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workflow Examples -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">🔄 Common Workflows</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">📅 Weekly Health Monitoring</h6>
+                            <ol>
+                                <li><strong>Monday:</strong> Create snapshots for key objects</li>
+                                <li><strong>During Week:</strong> Development team makes changes</li>
+                                <li><strong>Friday:</strong> Run health checks on all objects</li>
+                                <li><strong>Weekend:</strong> Review risks and plan testing</li>
+                                <li><strong>Next Week:</strong> Execute test scenarios</li>
+                            </ol>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">🚀 Pre-Deployment Checks</h6>
+                            <ol>
+                                <li><strong>Before Changes:</strong> Create baseline snapshots</li>
+                                <li><strong>After Changes:</strong> Run health checks</li>
+                                <li><strong>Review Results:</strong> Assess risks and recommendations</li>
+                                <li><strong>Execute Tests:</strong> Follow generated test scenarios</li>
+                                <li><strong>Deploy Safely:</strong> With confidence in quality</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Troubleshooting -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">🛠️ Troubleshooting</h5>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="troubleshootingAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingOne">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                    ❓ Why do I see "Baseline snapshot created" message?
+                                </button>
+                            </h2>
+                            <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#troubleshootingAccordion">
+                                <div class="accordion-body">
+                                    <p>This happens when you run a health check on an object for the first time. The system needs a reference point (baseline) to compare against future changes.</p>
+                                    <p><strong>What to do:</strong></p>
+                                    <ul>
+                                        <li>Make some changes to the object in Salesforce</li>
+                                        <li>Run the health check again</li>
+                                        <li>You'll now see actual change detection</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingTwo">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                    ❓ Why do I always see "0 changes detected"?
+                                </button>
+                            </h2>
+                            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                                <div class="accordion-body">
+                                    <p>This means no changes have been made to the object since the last snapshot. This is actually good news!</p>
+                                    <p><strong>To test the system:</strong></p>
+                                    <ul>
+                                        <li>Go to Salesforce Setup</li>
+                                        <li>Add a new field to the object</li>
+                                        <li>Run health check again</li>
+                                        <li>You should see the new field detected</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingThree">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                    ❓ Where are snapshots stored?
+                                </button>
+                            </h2>
+                            <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Phase 1:</strong> Snapshots are stored in memory (temporary)</p>
+                                    <ul>
+                                        <li>Lost when application restarts</li>
+                                        <li>Good for testing and development</li>
+                                        <li>No disk space used</li>
+                                    </ul>
+                                    <p><strong>Future Phases:</strong> Will be stored in database for persistence</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingFour">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour">
+                                    ❓ How do I compare different time periods?
+                                </button>
+                            </h2>
+                            <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Current Method (Phase 1):</strong></p>
+                                    <ul>
+                                        <li>Create snapshot at time A</li>
+                                        <li>Make changes in Salesforce</li>
+                                        <li>Run health check (compares current state to snapshot A)</li>
+                                    </ul>
+                                    <p><strong>Future Enhancement:</strong> Manual snapshot comparison interface</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Next Steps -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">🎯 Ready to Start?</h5>
+                </div>
+                <div class="card-body text-center">
+                    <p class="lead">Now that you understand how Health Check works, let's start monitoring your Salesforce objects!</p>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="{{ url_for('salesforce_health_check.index') }}" class="btn btn-success btn-lg">
+                            <i class="fas fa-heartbeat"></i> Start Health Check
+                        </a>
+                        <a href="{{ url_for('salesforce_uat.index') }}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-cog"></i> Go to Salesforce Setup
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

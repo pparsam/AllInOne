@@ -1,0 +1,27 @@
+graph TD
+    START[User Selects<br/>User & Object] --> AUTH{Salesforce<br/>Authenticated?}
+    AUTH -->|No| LOGIN[OAuth 2.0<br/>Login Flow]
+    LOGIN --> AUTH
+    AUTH -->|Yes| ANALYZE[Effective Permission<br/>Analyzer]
+    
+    ANALYZE --> PROFILE[Query Profile<br/>Permissions]
+    ANALYZE --> PERMSETS[Query Permission<br/>Set Assignments]
+    ANALYZE --> FIELDS[Query Field<br/>Permissions]
+    
+    PROFILE --> CALC[Calculate Effective<br/>Permissions]
+    PERMSETS --> CALC
+    FIELDS --> CALC
+    
+    CALC --> SOURCES[Determine Permission<br/>Sources]
+    SOURCES --> RENDER[Render Professional<br/>UI with Breakdown]
+    
+    RENDER --> RESULT[User Sees:<br/>✅ Create: Profile<br/>✅ Read: Permission Set<br/>❌ Delete: No Access]
+    
+    %% Styling
+    classDef process fill:#e3f2fd
+    classDef decision fill:#fff3e0
+    classDef result fill:#e8f5e8
+    
+    class START,ANALYZE,PROFILE,PERMSETS,FIELDS,CALC,SOURCES,RENDER process
+    class AUTH decision
+    class LOGIN,RESULT result

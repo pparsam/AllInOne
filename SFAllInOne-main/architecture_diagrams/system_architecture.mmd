@@ -1,0 +1,74 @@
+graph TB
+    subgraph "Salesforce All In One Platform v3.0"
+        subgraph "Frontend Layer"
+            UI[Web Interface<br/>Bootstrap 5 + JavaScript]
+            VIZ[Cytoscape.js<br/>Visualization Engine]
+        end
+        
+        subgraph "Application Layer"
+            FLASK[Flask Application<br/>Blueprint Architecture]
+            
+            subgraph "Module 1"
+                WS[Web Scanner<br/>Module]
+                WSR[Scanner Routes]
+                WSS[Scanner Service]
+            end
+            
+            subgraph "Module 2"
+                UAT[Salesforce UAT<br/>Testing Module]
+                UATR[UAT Routes]
+                EPA[Effective Permission<br/>Analyzer]
+                PT[Permission Tester]
+            end
+            
+            subgraph "Module 3"
+                REL[Relationship<br/>Visualizer Module]
+                RELR[Relationship Routes]
+                RS[Relationship Service]
+            end
+        end
+        
+        subgraph "Data Layer"
+            DB[(SQLite Database<br/>Web Scanner Data)]
+            CACHE[In-Memory Cache<br/>Salesforce Metadata]
+        end
+        
+        subgraph "External APIs"
+            SF[Salesforce REST API<br/>OAuth 2.0]
+            WEB[Target Web Applications<br/>Selenium WebDriver]
+        end
+    end
+    
+    %% Connections
+    UI --> FLASK
+    VIZ --> FLASK
+    FLASK --> WS
+    FLASK --> UAT
+    FLASK --> REL
+    
+    WS --> WSR
+    WSR --> WSS
+    WSS --> WEB
+    WSS --> DB
+    
+    UAT --> UATR
+    UATR --> EPA
+    UATR --> PT
+    EPA --> SF
+    PT --> SF
+    
+    REL --> RELR
+    RELR --> RS
+    RS --> SF
+    RS --> CACHE
+    
+    %% Styling
+    classDef frontend fill:#e1f5fe
+    classDef application fill:#f3e5f5
+    classDef data fill:#e8f5e8
+    classDef external fill:#fff3e0
+    
+    class UI,VIZ frontend
+    class FLASK,WS,UAT,REL,WSR,WSS,UATR,EPA,PT,RELR,RS application
+    class DB,CACHE data
+    class SF,WEB external

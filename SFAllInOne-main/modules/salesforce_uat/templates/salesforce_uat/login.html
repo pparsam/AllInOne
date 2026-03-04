@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Business User Tests{% endblock %}
+
+{% block content %}
+<!-- DEBUG: THIS IS THE LOGIN PAGE -->
+<div style="display:none;" id="page-identifier">LOGIN_PAGE</div>
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body text-center">
+                <h2 class="card-title mb-4">
+                    <i class="fas fa-cloud text-primary"></i>
+                    Business User Tests
+                </h2>
+                <p class="card-text text-muted mb-4">
+                    Automate your User Acceptance Testing with intelligent permission validation and natural language queries.
+                </p>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="feature-box">
+                            <i class="fas fa-user-shield fa-2x text-success mb-2"></i>
+                            <h5>Permission Testing</h5>
+                            <p class="small text-muted">Automated testing of user permissions across objects and operations</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="feature-box">
+                            <i class="fas fa-search fa-2x text-info mb-2"></i>
+                            <h5>Smart Queries</h5>
+                            <p class="small text-muted">Natural language to SOQL conversion for business users</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('salesforce_uat.login') }}" class="btn btn-primary btn-lg">
+                    <i class="fab fa-salesforce"></i> Connect to Salesforce
+                </a>
+                
+                <div class="mt-4">
+                    <small class="text-muted">
+                        <i class="fas fa-lock"></i> Secure OAuth 2.0 authentication
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <h3 class="text-center mb-4">How It Works</h3>
+        <div class="row">
+            <div class="col-md-4 text-center">
+                <div class="step-box">
+                    <div class="step-number bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">
+                        1
+                    </div>
+                    <h5>Connect</h5>
+                    <p class="text-muted">Authenticate with your Salesforce org using secure OAuth</p>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="step-box">
+                    <div class="step-number bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">
+                        2
+                    </div>
+                    <h5>Test</h5>
+                    <p class="text-muted">Run automated permission tests across users and objects</p>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="step-box">
+                    <div class="step-number bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">
+                        3
+                    </div>
+                    <h5>Report</h5>
+                    <p class="text-muted">Get detailed reports and insights on permission issues</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

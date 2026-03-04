@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Query Interface - Dynamics 365 NLP to SQL</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/themes/prism.min.css" rel="stylesheet">
+    <style>
+        .query-input {
+            min-height: 120px;
+            font-size: 1.1rem;
+        }
+        .sql-output {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+        }
+        .results-table {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .query-examples {
+            background: #f8f9fa;
+            border-radius: 0.375rem;
+            padding: 1rem;
+        }
+        .example-query {
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            transition: background-color 0.2s;
+        }
+        .example-query:hover {
+            background: #e9ecef;
+        }
+        .loading-spinner {
+            display: none;
+        }
+        .export-options {
+            display: none;
+        }
+        .recent-queries {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dynamics_nlp_sql.index') }}">
+                <i class="fas fa-brain me-2"></i>Dynamics 365 NLP to SQL
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link active" href="{{ url_for('dynamics_nlp_sql.query') }}">Query</a>
+                <a class="nav-link" href="{{ url_for('dynamics_nlp_sql.manage_connections') }}">Connections</a>
+                <a class="nav-link" href="{{ url_for('dynamics_nlp_sql.query_history') }}">History</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Main Query Interface -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-search me-2"></i>Natural Language Query</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="queryForm">
+                            <!-- Connection Selection -->
+                            <div class="mb-3">
+                                <label for="connection_id" class="form-label">Database Connection</label>
+                                <select class="form-select" id="connection_id" name="connection_id" required>
+                                    <option value="">Select a connection...</option>
+                                    {% for conn in connections %}
+                                    <option value="{{ conn.id }}">{{ conn.name }} ({{ conn.database }})</option>
+                                    {% endfor %}
+                                </select>
+                                {% if not connections %}
+                                <div class="text-muted mt-2">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    No connections available. 
+                                    <a href="{{ url_for('dynamics_nlp_sql.new_connection') }}">Create one first</a>.
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Query Input -->
+                            <div class="mb-3">
+                                <label for="natural_query" class="form-label">Your Query</label>
+                                <textarea class="form-control query-input" 
+                                         id="natural_query" 
+                                         name="natural_query" 
+                                         placeholder="Ask your question in plain English, e.g., 'Show me all active customers in London with outstanding invoices from last month'"
+                                         required></textarea>
+                                <div class="form-text">
+                                    <i class="fas fa-lightbulb me-1"></i>
+                                    Tip: Be specific about what you want to see, any filters, and time periods.
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary" id="processBtn">
+                                    <i class="fas fa-cogs me-2"></i>Process Query
+                                </button>
+                                <button type="button" class="btn btn-success" id="executeBtn" disabled>
+                                    <i class="fas fa-play me-2"></i>Execute SQL
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="clearBtn">
+                                    <i class="fas fa-eraser me-2"></i>Clear
+                                </button>
+                            </div>
+
+                            <!-- Loading Spinner -->
+                            <div class="loading-spinner mt-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                    <span id="loadingText">Processing your query...</span>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- SQL Output -->
+                <div class="card mt-4" id="sqlCard" style="display: none;">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5><i class="fas fa-code me-2"></i>Generated SQL</h5>
+                        <button class="btn btn-sm btn-outline-secondary" id="copySqlBtn">
+                            <i class="fas fa-copy me-1"></i>Copy
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <pre><code class="language-sql" id="sqlOutput"></code></pre>
+                        <div class="mt-3" id="queryExplanation"></div>
+                    </div>
+                </div>
+
+                <!-- Results -->
+                <div class="card mt-4" id="resultsCard" style="display: none;">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5><i class="fas fa-table me-2"></i>Query Results</h5>
+                        <div class="export-options">
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                                    <i class="fas fa-download me-1"></i>Export
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item export-btn" href="#" data-format="csv">
+                                        <i class="fas fa-file-csv me-2"></i>CSV
+                                    </a></li>
+                                    <li><a class="dropdown-item export-btn" href="#" data-format="xlsx">
+                                        <i class="fas fa-file-excel me-2"></i>Excel
+                                    </a></li>
+                                    <li><a class="dropdown-item export-btn" href="#" data-format="pdf">
+                                        <i class="fas fa-file-pdf me-2"></i>PDF
+                                    </a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="resultsMetadata" class="mb-3"></div>
+                        <div class="results-table">
+                            <table class="table table-striped table-hover" id="resultsTable">
+                                <thead class="table-dark"></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Query Examples -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-lightbulb me-2"></i>Example Queries</h5>
+                    </div>
+                    <div class="card-body query-examples">
+                        <div class="example-query" data-query="Show me all active customers">
+                            <strong>Basic Query:</strong><br>
+                            <small class="text-muted">Show me all active customers</small>
+                        </div>
+                        <div class="example-query" data-query="Get all invoices from last month with amounts over 1000">
+                            <strong>Date & Amount Filter:</strong><br>
+                            <small class="text-muted">Get all invoices from last month with amounts over 1000</small>
+                        </div>
+                        <div class="example-query" data-query="Show customers in London with outstanding invoices">
+                            <strong>Location & Status:</strong><br>
+                            <small class="text-muted">Show customers in London with outstanding invoices</small>
+                        </div>
+                        <div class="example-query" data-query="Count total opportunities by sales stage">
+                            <strong>Aggregation:</strong><br>
+                            <small class="text-muted">Count total opportunities by sales stage</small>
+                        </div>
+                        <div class="example-query" data-query="List top 10 customers by revenue">
+                            <strong>Sorting & Limit:</strong><br>
+                            <small class="text-muted">List top 10 customers by revenue</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Queries -->
+                {% if recent_queries %}
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-history me-2"></i>Recent Queries</h5>
+                    </div>
+                    <div class="card-body recent-queries">
+                        {% for query in recent_queries %}
+                        <div class="border-bottom pb-2 mb-2">
+                            <div class="example-query" data-query="{{ query.natural_query }}">
+                                <small class="text-muted">{{ query.created_at.strftime('%m/%d %H:%M') }}</small><br>
+                                <span class="text-truncate d-block">{{ query.natural_query[:60] }}{% if query.natural_query|length > 60 %}...{% endif %}</span>
+                                <small class="badge bg-{{ 'success' if query.status == 'success' else 'danger' }}">
+                                    {{ query.status }}
+                                </small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Tips -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-info-circle me-2"></i>Query Tips</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Use specific entity names (customers, invoices, products)
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Include time periods (last month, this year, yesterday)
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Specify filters (active, outstanding, over $1000)
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Use aggregations (count, sum, average, total)
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Add sorting (top 10, ordered by date)
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/plugins/autoloader/prism-autoloader.min.js"></script>
+    
+    <script>
+        let currentQueryId = null;
+        let currentSqlQuery = null;
+
+        // Form submission
+        document.getElementById('queryForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const naturalQuery = formData.get('natural_query');
+            const connectionId = formData.get('connection_id');
+            
+            if (!naturalQuery || !connectionId) {
+                alert('Please enter a query and select a connection.');
+                return;
+            }
+            
+            showLoading('Processing your query...');
+            hideCards();
+            
+            try {
+                const response = await fetch('{{ url_for("dynamics_nlp_sql.query") }}', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displaySqlResult(data);
+                    document.getElementById('executeBtn').disabled = false;
+                    currentSqlQuery = data.sql_query;
+                } else {
+                    showError('Query Processing Failed', data.error, data.details);
+                }
+            } catch (error) {
+                showError('Network Error', 'Failed to process query: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Execute SQL
+        document.getElementById('executeBtn').addEventListener('click', async function() {
+            if (!currentSqlQuery) return;
+            
+            const connectionId = document.getElementById('connection_id').value;
+            const naturalQuery = document.getElementById('natural_query').value;
+            
+            showLoading('Executing query...');
+            
+            try {
+                const response = await fetch('{{ url_for("dynamics_nlp_sql.execute_query") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        sql_query: currentSqlQuery,
+                        natural_query: naturalQuery,
+                        connection_id: connectionId
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data);
+                    currentQueryId = data.query_id;
+                } else {
+                    showError('Query Execution Failed', data.error, data.details);
+                }
+            } catch (error) {
+                showError('Network Error', 'Failed to execute query: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Clear form
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            document.getElementById('queryForm').reset();
+            hideCards();
+            document.getElementById('executeBtn').disabled = true;
+            currentSqlQuery = null;
+            currentQueryId = null;
+        });
+
+        // Copy SQL
+        document.getElementById('copySqlBtn').addEventListener('click', function() {
+            const sqlText = document.getElementById('sqlOutput').textContent;
+            navigator.clipboard.writeText(sqlText).then(() => {
+                this.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-copy me-1"></i>Copy';
+                }, 2000);
+            });
+        });
+
+        // Example queries
+        document.querySelectorAll('.example-query').forEach(element => {
+            element.addEventListener('click', function() {
+                const query = this.getAttribute('data-query');
+                document.getElementById('natural_query').value = query;
+            });
+        });
+
+        // Export functionality
+        document.querySelectorAll('.export-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (!currentQueryId) return;
+                
+                const format = this.getAttribute('data-format');
+                const url = `{{ url_for('dynamics_nlp_sql.export_results', query_id=0) }}`.replace('0', currentQueryId) + `?format=${format}`;
+                window.open(url, '_blank');
+            });
+        });
+
+        // Helper functions
+        function showLoading(text) {
+            document.getElementById('loadingText').textContent = text;
+            document.querySelector('.loading-spinner').style.display = 'block';
+        }
+
+        function hideLoading() {
+            document.querySelector('.loading-spinner').style.display = 'none';
+        }
+
+        function hideCards() {
+            document.getElementById('sqlCard').style.display = 'none';
+            document.getElementById('resultsCard').style.display = 'none';
+        }
+
+        function displaySqlResult(data) {
+            document.getElementById('sqlOutput').textContent = data.sql_query;
+            
+            // Display explanation
+            const explanation = data.explanation;
+            const explanationHtml = `
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-info-circle me-2"></i>Query Analysis</h6>
+                    <p><strong>Summary:</strong> ${explanation.summary}</p>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <small><strong>Entities:</strong> ${explanation.entities.join(', ')}</small><br>
+                            <small><strong>Complexity:</strong> ${explanation.estimated_complexity}</small>
+                        </div>
+                        <div class="col-md-6">
+                            <small><strong>Has Aggregation:</strong> ${explanation.has_aggregation ? 'Yes' : 'No'}</small><br>
+                            <small><strong>Has Sorting:</strong> ${explanation.has_sorting ? 'Yes' : 'No'}</small>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('queryExplanation').innerHTML = explanationHtml;
+            
+            document.getElementById('sqlCard').style.display = 'block';
+            Prism.highlightAll();
+        }
+
+        function displayResults(data) {
+            const metadata = data.metadata;
+            const results = data.results;
+            
+            // Display metadata
+            const metadataHtml = `
+                <div class="row">
+                    <div class="col-md-3">
+                        <small class="text-muted">Execution Time:</small><br>
+                        <strong>${metadata.execution_time.toFixed(2)}s</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">Total Rows:</small><br>
+                        <strong>${data.total_rows.toLocaleString()}</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">Displayed:</small><br>
+                        <strong>${results.length.toLocaleString()}</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">Query ID:</small><br>
+                        <strong>#${metadata.query_id}</strong>
+                    </div>
+                </div>
+            `;
+            document.getElementById('resultsMetadata').innerHTML = metadataHtml;
+            
+            // Display results table
+            if (results.length > 0) {
+                const table = document.getElementById('resultsTable');
+                const thead = table.querySelector('thead');
+                const tbody = table.querySelector('tbody');
+                
+                // Clear previous results
+                thead.innerHTML = '';
+                tbody.innerHTML = '';
+                
+                // Create header
+                const headerRow = document.createElement('tr');
+                Object.keys(results[0]).forEach(key => {
+                    const th = document.createElement('th');
+                    th.textContent = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                    headerRow.appendChild(th);
+                });
+                thead.appendChild(headerRow);
+                
+                // Create rows
+                results.forEach(row => {
+                    const tr = document.createElement('tr');
+                    Object.values(row).forEach(value => {
+                        const td = document.createElement('td');
+                        td.textContent = value || '';
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+                
+                document.querySelector('.export-options').style.display = 'block';
+            }
+            
+            document.getElementById('resultsCard').style.display = 'block';
+        }
+
+        function showError(title, message, details = null) {
+            let errorHtml = `
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>${title}</h6>
+                    <p>${message}</p>
+            `;
+            
+            if (details && Array.isArray(details)) {
+                errorHtml += '<ul>';
+                details.forEach(detail => {
+                    errorHtml += `<li>${detail}</li>`;
+                });
+                errorHtml += '</ul>';
+            }
+            
+            errorHtml += `
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Insert error at the top of the main content
+            const container = document.querySelector('.col-lg-8');
+            container.insertAdjacentHTML('afterbegin', errorHtml);
+        }
+    </script>
+</body>
+</html>

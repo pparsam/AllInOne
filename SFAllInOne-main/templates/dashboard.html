@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Salesforce All In One Platform{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-4">
+                <h1 class="display-5 mb-3">
+                    <i class="bi bi-gear-fill"></i> SF All-In-One Platform
+                </h1>
+                <p class="lead text-muted mb-0">
+                    Comprehensive Salesforce testing, analytics, and automation platform
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Web Scanner Module -->
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="module-card">
+            <div class="text-center">
+                <div class="module-icon">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h3 class="mb-3">Web Element Scanner</h3>
+                <p class="text-muted mb-4">
+                    Scan web pages to capture elements, track changes over time, and compare across environments.
+                </p>
+                
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('web_scanner.index') }}" class="btn btn-primary">
+                        <i class="bi bi-arrow-right-circle"></i> Launch Module
+                    </a>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="text-start">
+                    <h6 class="text-muted mb-3">Features:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Automated element scanning
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Change tracking & comparison
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Cross-environment analysis
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Authentication support (Salesforce & Standard)
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Visual reports & charts
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Business User Tests Module -->
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="module-card">
+            <div class="text-center">
+                <div class="module-icon">
+                    <i class="bi bi-cloud-check"></i>
+                </div>
+                <h3 class="mb-3">Business User Tests</h3>
+                <p class="text-muted mb-4">
+                    Automate permission testing and analyze user access across Salesforce objects.
+                </p>
+                
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('salesforce_uat.index') }}" class="btn btn-success">
+                        <i class="bi bi-arrow-right-circle"></i> Launch Module
+                    </a>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="text-start">
+                    <h6 class="text-muted mb-3">Features:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Permission set testing
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Bulk user & object testing
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Permission source analysis
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Effective permissions analysis
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Export results to CSV
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Smart Queries Module -->
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="module-card">
+            <div class="text-center">
+                <div class="module-icon">
+                    <i class="bi bi-chat-dots"></i>
+                </div>
+                <h3 class="mb-3">Smart Queries</h3>
+                <p class="text-muted mb-4">
+                    Query Salesforce data using natural language - no SOQL knowledge required.
+                </p>
+                
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('smart_queries.index') }}" class="btn btn-info">
+                        <i class="bi bi-arrow-right-circle"></i> Launch Module
+                    </a>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="text-start">
+                    <h6 class="text-muted mb-3">Features:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Natural language processing
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Automatic SOQL generation
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Real-time query execution
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Query history & learning
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Interactive result display
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Object Relationship Module -->
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="module-card">
+            <div class="text-center">
+                <div class="module-icon">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+                <h3 class="mb-3">Object Relationships</h3>
+                <p class="text-muted mb-4">
+                    Visualize Salesforce object relationships and understand data model connections.
+                </p>
+                
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('relationship.index') }}" class="btn btn-warning">
+                        <i class="bi bi-arrow-right-circle"></i> Launch Module
+                    </a>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="text-start">
+                    <h6 class="text-muted mb-3">Features:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Interactive graph visualization
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Standard & custom objects
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Relationship depth control
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Export capabilities
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Object details on click
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Salesforce Health Check Module -->
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="module-card">
+            <div class="text-center">
+                <div class="module-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h3 class="mb-3">Salesforce Health Check</h3>
+                <p class="text-muted mb-4">
+                    Monitor object changes and assess risks proactively to prevent issues.
+                </p>
+                
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('salesforce_health_check.index') }}" class="btn btn-danger">
+                        <i class="bi bi-arrow-right-circle"></i> Launch Module
+                    </a>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="text-start">
+                    <h6 class="text-muted mb-3">Features:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Object change detection
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Risk assessment (Low/Moderate/High)
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Predictive issue analysis
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Test scenario generation
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Visual risk analytics
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Dynamics 365 NLP to SQL Module -->
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="module-card">
+            <div class="text-center">
+                <div class="module-icon bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <i class="bi bi-brain" style="color: white;"></i>
+                </div>
+                <h3 class="mb-3">Dynamics 365 NLP to SQL</h3>
+                <p class="text-muted mb-4">
+                    Convert natural language queries into SQL for Microsoft Dynamics 365. Get instant reports in seconds.
+                </p>
+                
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('dynamics_nlp_sql.index') }}" class="btn btn-primary">
+                        <i class="bi bi-arrow-right-circle"></i> Launch Module
+                    </a>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="text-start">
+                    <h6 class="text-muted mb-3">Features:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Natural language processing
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Secure SQL generation
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Multiple export formats
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Query history & caching
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i> 
+                            Real-time execution
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h4 class="mb-3">
+                    <i class="bi bi-rocket"></i> Get Started
+                </h4>
+                <p class="text-muted mb-4">New to the platform? Check out our comprehensive documentation and guides.</p>
+                
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('docs.quick_start') }}" class="btn btn-success w-100">
+                            <i class="bi bi-play-circle"></i><br>
+                            <small>Quick Start</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('docs.user_guide') }}" class="btn btn-info w-100">
+                            <i class="bi bi-person-check"></i><br>
+                            <small>User Guide</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('docs.case_study') }}" class="btn btn-primary w-100">
+                            <i class="bi bi-file-text"></i><br>
+                            <small>Case Study</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('docs.troubleshooting') }}" class="btn btn-warning w-100">
+                            <i class="bi bi-tools"></i><br>
+                            <small>Help & Support</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-speedometer2 text-primary" style="font-size: 2rem;"></i>
+                <h6 class="mt-3">Fast & Efficient</h6>
+                <p class="small text-muted">Automated testing saves time and effort</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-shield-check text-success" style="font-size: 2rem;"></i>
+                <h6 class="mt-3">Reliable Results</h6>
+                <p class="small text-muted">Accurate testing with detailed reports</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-graph-up text-info" style="font-size: 2rem;"></i>
+                <h6 class="mt-3">Visual Analytics</h6>
+                <p class="small text-muted">Charts and graphs for easy understanding</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Natural Language Query{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Natural Language to SOQL Query</h1>
+    <p class="lead">Ask questions about your Salesforce data in plain English</p>
+    
+    <div id="alerts-container"></div>
+    
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Query Input</h5>
+        </div>
+        <div class="card-body">
+            <form id="nl-query-form">
+                <div class="form-group">
+                    <label for="nl-query">Enter your question:</label>
+                    <textarea class="form-control" id="nl-query" rows="3" placeholder="Example: Show me all accounts with name containing 'Acme'"></textarea>
+                </div>
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary">Run Query</button>
+                    <button type="button" id="refresh-schema" class="btn btn-outline-secondary">Refresh Schema</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">Example Queries</h5>
+        </div>
+        <div class="card-body">
+            <p class="text-muted">Click on any example to run it:</p>
+            <div id="example-queries" class="mb-3">
+                {% if example_queries %}
+                    {% for query in example_queries %}
+                        <button class="btn btn-sm btn-outline-info mb-1 mr-1 example-query">{{ query }}</button>
+                    {% endfor %}
+                {% else %}
+                    <p>No example queries available. Run some queries to build history.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div id="loading" class="text-center d-none">
+        <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+        <p>Processing your query...</p>
+    </div>
+    
+    <div id="results-container" class="d-none">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Query Understanding</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Your Question:</h6>
+                        <p id="nl-query-display" class="font-italic"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Interpreted As:</h6>
+                        <div id="parsed-components"></div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <h6>Generated SOQL:</h6>
+                    <div id="soql-query" class="bg-light p-2 rounded"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Query Results</h5>
+                <span id="result-count" class="badge badge-light"></span>
+            </div>
+            <div class="card-body">
+                <div id="query-results"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="error-container" class="alert alert-danger d-none mt-4">
+        <h5>Error</h5>
+        <p id="error-message"></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        // Handle form submission
+        $('#nl-query-form').submit(function(e) {
+            e.preventDefault();
+            const query = $('#nl-query').val().trim();
+            
+            if (!query) {
+                showError('Please enter a query');
+                return;
+            }
+            
+            // Show loading indicator
+            $('#loading').removeClass('d-none');
+            $('#results-container').addClass('d-none');
+            $('#error-container').addClass('d-none');
+            
+            // Send query to server
+            $.ajax({
+                url: '/salesforce/api/nl-query',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ query: query }),
+                success: function(response) {
+                    $('#loading').addClass('d-none');
+                    $('#results-container').removeClass('d-none');
+                    
+                    // Display the natural language query
+                    $('#nl-query-display').text(response.nl_query);
+                    
+                    // Display the parsed components
+                    $('#parsed-components').html(response.html.parsed);
+                    
+                    // Display the SOQL query
+                    $('#soql-query').html(response.html.soql);
+                    
+                    // Display the results
+                    $('#query-results').html(response.html.results);
+                    
+                    // Update example queries if available
+                    if (response.example_queries) {
+                        updateExampleQueries(response.example_queries);
+                    }
+                    
+                    // Show error if any
+                    if (!response.success) {
+                        showError(response.error || 'Failed to process query');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#loading').addClass('d-none');
+                    showError('Error: ' + (xhr.responseJSON?.error || error));
+                }
+            });
+        });
+        
+        // Handle refresh schema button
+        $('#refresh-schema').click(function() {
+            const $btn = $(this);
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Refreshing...');
+            
+            $.ajax({
+                url: '/salesforce/api/clear-cache',
+                type: 'POST',
+                success: function(response) {
+                    if (response.success) {
+                        $('#refresh-schema').prop('disabled', false);
+                        showAlert('Schema refreshed successfully!', 'success');
+                        
+                        // Update example queries if available
+                        if (response.example_queries) {
+                            updateExampleQueries(response.example_queries);
+                        }
+                    } else {
+                        showAlert('Failed to refresh schema.', 'danger');
+                    }
+                },
+                error: function() {
+                    showAlert('Error refreshing schema', 'danger');
+                },
+                complete: function() {
+                    $btn.prop('disabled', false).text('Refresh Schema');
+                }
+            });
+        });
+        
+        // Handle example queries
+        $(document).on('click', '.example-query', function(e) {
+            e.preventDefault();
+            const query = $(this).text();
+            $('#nl-query').val(query);
+            $('#nl-query-form').submit();
+        });
+        
+        // Helper function to show error
+        function showError(message) {
+            $('#error-message').text(message);
+            $('#error-container').removeClass('d-none');
+        }
+        
+        // Helper function to show alert
+        function showAlert(message, type) {
+            const alertDiv = $('<div>')
+                .addClass(`alert alert-${type} alert-dismissible fade show`)
+                .attr('role', 'alert')
+                .html(`
+                    ${message}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                `);
+            
+            // Add the alert to the page
+            $('#alerts-container').append(alertDiv);
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(function() {
+                alertDiv.alert('close');
+            }, 5000);
+        }
+        
+        // Helper function to update example queries
+        function updateExampleQueries(queries) {
+            const container = $('#example-queries');
+            container.empty();
+            
+            if (queries && queries.length > 0) {
+                queries.forEach(function(query) {
+                    container.append(
+                        $('<button>')
+                            .addClass('btn btn-sm btn-outline-info mb-1 mr-1 example-query')
+                            .text(query)
+                    );
+                });
+            } else {
+                container.append('<p>No example queries available. Run some queries to build history.</p>');
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,290 @@
+{% extends "docs/base_docs.html" %}
+
+{% block title %}API Reference - SF All-In-One{% endblock %}
+
+{% block docs_content %}
+<h1><i class="bi bi-code-slash"></i> API Reference</h1>
+
+<div class="alert alert-tip">
+    <i class="bi bi-gear"></i>
+    <strong>Technical documentation</strong> for developers and system integrators.
+</div>
+
+<h2>🔗 Base URL</h2>
+<div class="code-block">
+    Base URL: http://localhost:5003<br>
+    API Version: v1<br>
+    Content-Type: application/json
+</div>
+
+<h2>🔐 Authentication</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Salesforce OAuth 2.0</h5>
+        <p>All Salesforce-related endpoints require valid OAuth tokens stored in session.</p>
+        
+        <h6>Authentication Flow:</h6>
+        <div class="code-block">
+            POST /salesforce/connect<br>
+            {<br>
+            &nbsp;&nbsp;"username": "user@example.com",<br>
+            &nbsp;&nbsp;"password": "password+security_token"<br>
+            }
+        </div>
+        
+        <h6>Response:</h6>
+        <div class="code-block">
+            {<br>
+            &nbsp;&nbsp;"success": true,<br>
+            &nbsp;&nbsp;"message": "Connected successfully",<br>
+            &nbsp;&nbsp;"user_info": {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;"name": "John Doe",<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;"email": "user@example.com"<br>
+            &nbsp;&nbsp;}<br>
+            }
+        </div>
+    </div>
+</div>
+
+<h2>📊 Smart Queries API</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Natural Language to SOQL</h5>
+        
+        <h6>POST /smart-queries/api/query</h6>
+        <p>Convert natural language to SOQL and execute query.</p>
+        
+        <strong>Request:</strong>
+        <div class="code-block">
+            {<br>
+            &nbsp;&nbsp;"query": "Show me all accounts created this month"<br>
+            }
+        </div>
+        
+        <strong>Response:</strong>
+        <div class="code-block">
+            {<br>
+            &nbsp;&nbsp;"success": true,<br>
+            &nbsp;&nbsp;"soql": "SELECT Id, Name FROM Account WHERE CreatedDate = THIS_MONTH",<br>
+            &nbsp;&nbsp;"records": [...],<br>
+            &nbsp;&nbsp;"total_size": 25,<br>
+            &nbsp;&nbsp;"parsed_components": {...}<br>
+            }
+        </div>
+        
+        <h6>POST /smart-queries/api/run-soql</h6>
+        <p>Execute raw SOQL query with validation.</p>
+        
+        <strong>Request:</strong>
+        <div class="code-block">
+            {<br>
+            &nbsp;&nbsp;"soql": "SELECT Id, Name FROM Account LIMIT 10"<br>
+            }
+        </div>
+    </div>
+</div>
+
+<h2>👥 Business User Tests API</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Permission Testing</h5>
+        
+        <h6>GET /salesforce-uat/api/users</h6>
+        <p>Get list of Salesforce users for testing.</p>
+        
+        <strong>Response:</strong>
+        <div class="code-block">
+            [<br>
+            &nbsp;&nbsp;{<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;"Id": "005...",<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;"Name": "John Doe",<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;"Email": "john@example.com",<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;"Profile": {"Name": "Standard User"}<br>
+            &nbsp;&nbsp;}<br>
+            ]
+        </div>
+        
+        <h6>POST /salesforce-uat/api/test-permissions</h6>
+        <p>Test user permissions for specific object.</p>
+        
+        <strong>Request:</strong>
+        <div class="code-block">
+            {<br>
+            &nbsp;&nbsp;"user_id": "005...",<br>
+            &nbsp;&nbsp;"object_name": "Account"<br>
+            }
+        </div>
+        
+        <strong>Response:</strong>
+        <div class="code-block">
+            {<br>
+            &nbsp;&nbsp;"success": true,<br>
+            &nbsp;&nbsp;"permissions": {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;"create": true,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;"read": true,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;"edit": true,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;"delete": false<br>
+            &nbsp;&nbsp;},<br>
+            &nbsp;&nbsp;"sources": ["Profile: Standard User", "Permission Set: Sales User"]<br>
+            }
+        </div>
+        
+        <h6>POST /salesforce-uat/api/analyze-effective-permissions</h6>
+        <p>Get detailed effective permissions analysis.</p>
+        
+        <strong>Request:</strong>
+        <div class="code-block">
+            {<br>
+            &nbsp;&nbsp;"user_id": "005...",<br>
+            &nbsp;&nbsp;"object_name": "Account"<br>
+            }
+        </div>
+    </div>
+</div>
+
+<h2>🔗 Object Relationships API</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Data Model Visualization</h5>
+        
+        <h6>GET /relationship/api/objects</h6>
+        <p>Get list of available Salesforce objects.</p>
+        
+        <h6>POST /relationship/api/relationships</h6>
+        <p>Get object relationships for visualization.</p>
+        
+        <strong>Request:</strong>
+        <div class="code-block">
+            {<br>
+            &nbsp;&nbsp;"object_name": "Account",<br>
+            &nbsp;&nbsp;"depth": 2<br>
+            }
+        </div>
+        
+        <strong>Response:</strong>
+        <div class="code-block">
+            {<br>
+            &nbsp;&nbsp;"success": true,<br>
+            &nbsp;&nbsp;"nodes": [...],<br>
+            &nbsp;&nbsp;"edges": [...],<br>
+            &nbsp;&nbsp;"metadata": {...}<br>
+            }
+        </div>
+        
+        <h6>GET /relationship/api/object-details/&lt;object_name&gt;</h6>
+        <p>Get detailed information about specific object.</p>
+    </div>
+</div>
+
+<h2>🏥 Health Check API</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Org Monitoring</h5>
+        
+        <h6>POST /health-check/api/create-snapshot</h6>
+        <p>Create health snapshot for object.</p>
+        
+        <strong>Request:</strong>
+        <div class="code-block">
+            {<br>
+            &nbsp;&nbsp;"object_name": "Account"<br>
+            }
+        </div>
+        
+        <h6>GET /health-check/api/snapshots/&lt;object_name&gt;</h6>
+        <p>Get snapshot history for object.</p>
+        
+        <h6>POST /health-check/api/quick-check</h6>
+        <p>Perform quick health check on object.</p>
+    </div>
+</div>
+
+<h2>🕷️ Web Scanner API</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Element Scanning</h5>
+        
+        <h6>POST /scanner/api/scan</h6>
+        <p>Start new web page scan.</p>
+        
+        <strong>Request:</strong>
+        <div class="code-block">
+            {<br>
+            &nbsp;&nbsp;"url": "https://example.com",<br>
+            &nbsp;&nbsp;"name": "Homepage Scan"<br>
+            }
+        </div>
+        
+        <h6>GET /scanner/api/scans</h6>
+        <p>Get list of all scans.</p>
+        
+        <h6>POST /scanner/api/compare</h6>
+        <p>Compare two scans.</p>
+        
+        <strong>Request:</strong>
+        <div class="code-block">
+            {<br>
+            &nbsp;&nbsp;"scan1_id": 1,<br>
+            &nbsp;&nbsp;"scan2_id": 2<br>
+            }
+        </div>
+    </div>
+</div>
+
+<h2>❌ Error Handling</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Standard Error Response</h5>
+        <div class="code-block">
+            {<br>
+            &nbsp;&nbsp;"success": false,<br>
+            &nbsp;&nbsp;"error": "Error description",<br>
+            &nbsp;&nbsp;"error_code": "ERROR_CODE",<br>
+            &nbsp;&nbsp;"details": {...}<br>
+            }
+        </div>
+        
+        <h5>Common Error Codes</h5>
+        <ul>
+            <li><strong>AUTH_REQUIRED:</strong> Salesforce authentication required</li>
+            <li><strong>INVALID_QUERY:</strong> SOQL query syntax error</li>
+            <li><strong>PERMISSION_DENIED:</strong> Insufficient permissions</li>
+            <li><strong>OBJECT_NOT_FOUND:</strong> Salesforce object not found</li>
+            <li><strong>RATE_LIMIT:</strong> API rate limit exceeded</li>
+        </ul>
+    </div>
+</div>
+
+<h2>📝 Rate Limits</h2>
+
+<div class="alert alert-warning">
+    <i class="bi bi-clock"></i>
+    <strong>Rate Limits:</strong>
+    <ul class="mb-0 mt-2">
+        <li>Smart Queries: 100 requests per minute</li>
+        <li>Permission Tests: 50 requests per minute</li>
+        <li>Web Scans: 10 requests per minute</li>
+        <li>Salesforce API calls are subject to org limits</li>
+    </ul>
+</div>
+
+<div class="card mt-4">
+    <div class="card-body text-center">
+        <h5>Need Implementation Help?</h5>
+        <p class="text-muted">Check out our user guide and troubleshooting resources.</p>
+        <a href="{{ url_for('docs.user_guide') }}" class="btn btn-info me-2">
+            <i class="bi bi-person-check"></i> User Guide
+        </a>
+        <a href="{{ url_for('docs.troubleshooting') }}" class="btn btn-outline-danger">
+            <i class="bi bi-tools"></i> Troubleshooting
+        </a>
+    </div>
+</div>
+{% endblock %}

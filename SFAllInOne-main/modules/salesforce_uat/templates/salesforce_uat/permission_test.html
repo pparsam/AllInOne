@@ -1,0 +1,1275 @@
+{% extends "base.html" %}
+
+{% block title %}Permission Testing - Business User Tests{% endblock %}
+
+{% block content %}
+<style>
+.field-count-clickable:hover {
+    transform: scale(1.05);
+    opacity: 0.8;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    padding: 4px 8px;
+}
+
+.field-count-clickable {
+    border-radius: 8px;
+    padding: 4px 8px;
+    margin: 2px;
+}
+
+#fieldDetailsModal .table th {
+    background-color: #343a40;
+    color: white;
+    border: none;
+}
+
+#fieldDetailsModal .table-striped > tbody > tr:nth-of-type(odd) > td {
+    background-color: rgba(0,0,0,.02);
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.modal-xl {
+    max-width: 90%;
+}
+
+@media (max-width: 768px) {
+    .modal-xl {
+        max-width: 95%;
+        margin: 10px;
+    }
+}
+</style>
+
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-user-shield text-success"></i> 
+            Permission Testing
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Test Configuration</h5>
+            </div>
+            <div class="card-body">
+                <form id="permissionTestForm">
+                    <div class="mb-3">
+                        <label class="form-label">Select Users</label>
+                        <select id="userSelect" class="form-select" multiple size="6">
+                            <option value="">Loading users...</option>
+                        </select>
+                        <div class="form-text">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectAllUsers()">Select All</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearUserSelection()">Clear</button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Select Objects</label>
+                        <select id="objectSelect" class="form-select" multiple size="6">
+                            <option value="">Loading objects...</option>
+                        </select>
+                        <div class="form-text">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectAllObjects()">Select All</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearObjectSelection()">Clear</button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Permission Types</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="testRead" value="read" checked>
+                            <label class="form-check-label" for="testRead">Read</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="testCreate" value="create">
+                            <label class="form-check-label" for="testCreate">Create</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="testEdit" value="edit">
+                            <label class="form-check-label" for="testEdit">Edit</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="testDelete" value="delete">
+                            <label class="form-check-label" for="testDelete">Delete</label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-play"></i> Run Permission Tests
+                    </button>
+                </form>
+                
+                <!-- Enhanced Permission Analysis Section -->
+                <div class="mt-4">
+                    <div class="card border-info">
+                        <div class="card-header bg-info bg-opacity-10">
+                            <h6 class="mb-0">
+                                <i class="fas fa-microscope me-2"></i>
+                                Enhanced Permission Analysis
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="small text-muted mb-3">
+                                Analyze complete permission breakdown including Profile + Permission Sets + Field Security
+                            </p>
+                            <div class="mb-3">
+                                <label class="form-label">Select User</label>
+                                <select id="analysisUserSelect" class="form-select form-select-sm">
+                                    <option value="">Choose a user...</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Select Object</label>
+                                <select id="analysisObjectSelect" class="form-select form-select-sm">
+                                    <option value="">Choose an object...</option>
+                                </select>
+                            </div>
+                            <button id="analyzePermissionsBtn" class="btn btn-info btn-sm w-100" disabled>
+                                <i class="fas fa-search"></i> Analyze Effective Permissions
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Test Results</h5>
+                <div>
+                    <button id="exportBtn" class="btn btn-sm btn-outline-primary" style="display: none;">
+                        <i class="fas fa-download"></i> Export CSV
+                    </button>
+                    <button id="clearResultsBtn" class="btn btn-sm btn-outline-secondary" onclick="clearResults()">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="loadingSpinner" class="text-center" style="display: none;">
+                    <div class="progress mb-3">
+                        <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%; min-width: 2em;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                    </div>
+                    <p id="progressMessage" class="mt-2">Running Permission tests...</p>
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Running tests...</span>
+                    </div>
+                </div>
+                
+                <!-- Tab Navigation for Results -->
+                <ul class="nav nav-tabs" id="resultsTabs" role="tablist" style="display: none;">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="bulk-results-tab" data-bs-toggle="tab" data-bs-target="#bulk-results" type="button" role="tab">
+                            <i class="fas fa-table me-1"></i> Bulk Test Results
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="enhanced-analysis-tab" data-bs-toggle="tab" data-bs-target="#enhanced-analysis" type="button" role="tab">
+                            <i class="fas fa-microscope me-1"></i> Enhanced Analysis
+                        </button>
+                    </li>
+                </ul>
+                
+                <!-- Tab Content -->
+                <div class="tab-content" id="resultsTabContent">
+                    <!-- Bulk Test Results Tab -->
+                    <div class="tab-pane fade show active" id="bulk-results" role="tabpanel">
+                        <div id="testResults" style="display: none;">
+                            <div id="testSummary" class="mb-4"></div>
+                            <div id="testMatrix" class="mb-4"></div>
+                            <div id="detailedResults"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Enhanced Permission Analysis Tab -->
+                    <div class="tab-pane fade" id="enhanced-analysis" role="tabpanel">
+                        <div id="enhancedAnalysisResults" style="display: none;">
+                            <!-- Enhanced analysis content will be populated here -->
+                        </div>
+                        <div id="enhancedAnalysisLoading" class="text-center" style="display: none;">
+                            <div class="spinner-border text-info" role="status">
+                                <span class="visually-hidden">Analyzing permissions...</span>
+                            </div>
+                            <p class="mt-2">Analyzing effective permissions...</p>
+                        </div>
+                        <div id="noEnhancedAnalysis" class="text-center text-muted">
+                            <i class="fas fa-microscope fa-3x mb-3"></i>
+                            <p>Use the Enhanced Permission Analysis section to analyze detailed permission breakdown.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="noResults" class="text-center text-muted">
+                    <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+                    <p>Configure your test parameters and click "Run Permission Tests" to see results here.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Add Socket.IO client library -->
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script>
+let currentTestResults = null;
+let currentTestSessionId = null;
+
+$(document).ready(function() {
+    // Load users and objects
+    loadUsers();
+    loadObjects();
+    
+    $('#permissionTestForm').on('submit', function(e) {
+        e.preventDefault();
+        runPermissionTests();
+    });
+    
+    $('#exportBtn').on('click', function() {
+        exportResults();
+    });
+});
+
+// No need for socket connection - we'll use polling instead
+let pollingInterval = null;
+
+function startProgressPolling(sessionId) {
+    // Clear any existing polling
+    if (pollingInterval) {
+        clearInterval(pollingInterval);
+    }
+    
+    // Start polling every 1 second
+    pollingInterval = setInterval(function() {
+        pollTestProgress(sessionId);
+    }, 1000);
+}
+
+function stopProgressPolling() {
+    if (pollingInterval) {
+        clearInterval(pollingInterval);
+        pollingInterval = null;
+    }
+}
+
+function pollTestProgress(sessionId) {
+    $.get('/api/test-progress/' + sessionId)
+        .done(function(data) {
+            updateProgressBar(data);
+            
+            // If test is complete or errored, stop polling and show results
+            if (data.status === 'completed' || data.status === 'error') {
+                stopProgressPolling();
+                getTestResults(sessionId);
+            }
+        })
+        .fail(function() {
+            console.error('Failed to get test progress');
+            stopProgressPolling();
+        });
+}
+
+function getTestResults(sessionId) {
+    $.get('/api/test-results/' + sessionId)
+        .done(function(data) {
+            if (data.results) {
+                displayResults(data.results);
+                $('#loadingSpinner').hide();
+                $('#testResults').show();
+                $('#exportBtn').show();
+            }
+        })
+        .fail(function() {
+            $('#loadingSpinner').hide();
+            alert('Error retrieving test results');
+        });
+}
+
+function loadUsers() {
+    $.get('/salesforce/api/users')
+        .done(function(users) {
+            const select = $('#userSelect');
+            select.empty();
+            users.forEach(function(user) {
+                select.append(`<option value="${user.Id}">${user.Name} (${user.Username})</option>`);
+            });
+        })
+        .fail(function() {
+            $('#userSelect').html('<option value="">Error loading users</option>');
+        });
+}
+
+function loadObjects() {
+    $.get('/salesforce/api/objects')
+        .done(function(objects) {
+            const select = $('#objectSelect');
+            select.empty();
+            objects.forEach(function(obj) {
+                select.append(`<option value="${obj.name}">${obj.label} (${obj.name})</option>`);
+            });
+        })
+        .fail(function() {
+            $('#objectSelect').html('<option value="">Error loading objects</option>');
+        });
+}
+
+function selectAllUsers() {
+    $('#userSelect option').prop('selected', true);
+}
+
+function clearUserSelection() {
+    $('#userSelect option').prop('selected', false);
+}
+
+function selectAllObjects() {
+    $('#objectSelect option').prop('selected', true);
+}
+
+function clearObjectSelection() {
+    $('#objectSelect option').prop('selected', false);
+}
+
+function runPermissionTests() {
+    const selectedUsers = $('#userSelect').val() || [];
+    const selectedObjects = $('#objectSelect').val() || [];
+    const selectedTests = [];
+    
+    $('input[type="checkbox"]:checked').each(function() {
+        selectedTests.push($(this).val());
+    });
+    
+    if (selectedUsers.length === 0) {
+        alert('Please select at least one user');
+        return;
+    }
+    
+    if (selectedObjects.length === 0) {
+        alert('Please select at least one object');
+        return;
+    }
+    
+    if (selectedTests.length === 0) {
+        alert('Please select at least one permission type');
+        return;
+    }
+    
+    // Reset progress bar
+    resetProgressBar();
+    
+    // Show loading
+    $('#noResults').hide();
+    $('#testResults').hide();
+    $('#loadingSpinner').show();
+    
+    // Run bulk test
+    $.ajax({
+        url: '/salesforce/api/bulk-permission-test',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            user_ids: selectedUsers,
+            object_names: selectedObjects,
+            test_types: selectedTests
+        }),
+        success: function(response) {
+            // Store the test session ID for polling updates
+            currentTestSessionId = response.test_session_id;
+            
+            // Start polling for progress updates
+            startProgressPolling(currentTestSessionId);
+            
+            // Store the results
+            currentTestResults = response.results;
+            
+            // If the tests are already complete, display the results
+            if (response.results && response.results.summary) {
+                displayResults(response.results);
+                $('#loadingSpinner').hide();
+                $('#testResults').show();
+                $('#exportBtn').show();
+                stopProgressPolling();
+            }
+            // Otherwise, polling will update the progress and eventually show results
+        },
+        error: function(xhr) {
+            $('#loadingSpinner').hide();
+            alert('Error running tests: ' + (xhr.responseJSON?.error || 'Unknown error'));
+        }
+    });
+}
+
+function resetProgressBar() {
+    $('#progressBar')
+        .css('width', '0%')
+        .attr('aria-valuenow', 0)
+        .text('0%')
+        .removeClass('bg-success bg-danger')
+        .addClass('bg-primary');
+    $('#progressMessage').text('Running Permission tests...');
+}
+
+// Global variable to track test progress
+let testProgress = {
+    totalTests: 0,
+    completedTests: 0,
+    currentObject: '',
+    currentUser: ''
+};
+
+function updateProgressBar(data) {
+    // Make sure this is for our current test session
+    if (currentTestSessionId && data.session_id === currentTestSessionId) {
+        // Update progress bar with smooth animation
+        const percentage = Math.min(100, Math.max(0, data.percentage || 0));
+        const progressBar = $('#progressBar');
+        
+        // Animate the progress bar
+        progressBar.animate(
+            { width: percentage + '%' },
+            {
+                duration: 500,
+                step: function(now) {
+                    const currentPercentage = Math.round(now);
+                    progressBar
+                        .attr('aria-valuenow', currentPercentage)
+                        .text(currentPercentage + '%');
+                }
+            }
+        );
+        
+        // Update progress message with detailed information
+        let message = 'Running Permission tests...';
+        
+        if (data.current_object && data.current_user) {
+            message = `Testing ${data.current_object} for ${data.current_user} (${percentage}%)`;
+        } else if (data.current_object) {
+            message = `Processing ${data.current_object} (${percentage}%)`;
+        } else if (data.current_user) {
+            message = `Testing user: ${data.current_user} (${percentage}%)`;
+        } else if (data.message) {
+            message = data.message + (percentage > 0 ? ` (${percentage}%)` : '');
+        } else {
+            message = `Processing... (${percentage}%)`;
+        }
+        
+        $('#progressMessage').text(message);
+        
+        // Update progress bar color based on status
+        if (data.status === 'completed') {
+            progressBar.removeClass('bg-primary bg-danger').addClass('bg-success');
+            $('#progressMessage').text('Tests completed successfully!');
+        } else if (data.status === 'error') {
+            progressBar.removeClass('bg-primary').addClass('bg-danger');
+        }
+        
+        // If tests are complete, display results
+        if (data.status === 'completed') {
+            // If we already have results, use them
+            if (data.results) {
+                currentTestResults = data.results;
+                displayResults(data.results);
+                $('#loadingSpinner').hide();
+                $('#testResults').show();
+                $('#exportBtn').show();
+                stopProgressPolling();
+            } else {
+                // Otherwise, fetch the complete results
+                $.get('/salesforce/api/test-results/' + currentTestSessionId)
+                    .done(function(response) {
+                        currentTestResults = response.results;
+                        displayResults(response.results);
+                        $('#loadingSpinner').hide();
+                        $('#testResults').show();
+                        $('#exportBtn').show();
+                        stopProgressPolling();
+                    })
+                    .fail(function(xhr) {
+                        console.error('Error fetching test results:', xhr);
+                        alert('Error fetching test results: ' + (xhr.responseJSON?.error || 'Unknown error'));
+                        $('#loadingSpinner').hide();
+                    });
+            }
+        }
+        // If there's an error, show it
+        else if (data.status === 'error') {
+            $('#loadingSpinner').hide();
+            alert('Error running tests: ' + data.message);
+        }
+    }
+}
+
+function displayResults(results) {
+    console.log("Raw results:", results);
+    displaySummary(results.summary);
+    displayMatrix(results.summary.test_matrix);
+    displayDetailedResults(results.detailed_results);
+}
+
+function displaySummary(summary) {
+    const html = `
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-primary">${summary.total_tests}</h3>
+                        <p class="mb-0">Total Tests</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-success">${summary.passed}</h3>
+                        <p class="mb-0">Passed</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-danger">${summary.failed}</h3>
+                        <p class="mb-0">Failed</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-warning">${summary.errors}</h3>
+                        <p class="mb-0">Errors</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    $('#testSummary').html(html);
+}
+
+function displayMatrix(testMatrix) {
+    let html = '<h6>Permission Matrix</h6><div class="table-responsive"><table class="table table-sm permission-matrix"><thead><tr><th>User</th>';
+    
+    // Get all unique object/test combinations
+    const combinations = new Set();
+    Object.values(testMatrix).forEach(userObjects => {
+        Object.keys(userObjects).forEach(objectName => {
+            Object.keys(userObjects[objectName]).forEach(testType => {
+                combinations.add(`${objectName}_${testType}`);
+            });
+        });
+    });
+    
+    const sortedCombinations = Array.from(combinations).sort();
+    sortedCombinations.forEach(combo => {
+        const [object, test] = combo.split('_');
+        html += `<th class="text-center">${object}<br><small>${test}</small></th>`;
+    });
+    html += '</tr></thead><tbody>';
+    
+    Object.entries(testMatrix).forEach(([userName, userObjects]) => {
+        html += `<tr><td><strong>${userName}</strong></td>`;
+        sortedCombinations.forEach(combo => {
+            const [object, test] = combo.split('_');
+            const result = userObjects[object]?.[test];
+            let cellClass = 'table-secondary';
+            let icon = '?';
+            
+            if (result) {
+                if (result.status === 'PASS') {
+                    cellClass = 'table-success';
+                    icon = '✓';
+                } else if (result.status === 'FAIL') {
+                    cellClass = 'table-danger';
+                    icon = '✗';
+                } else {
+                    cellClass = 'table-warning';
+                    icon = '!';
+                }
+            }
+            
+            html += `<td class="${cellClass}">${icon}</td>`;
+        });
+        html += '</tr>';
+    });
+    
+    html += '</tbody></table></div>';
+    $('#testMatrix').html(html);
+}
+
+function displayDetailedResults(detailedResults) {
+    let html = '<h6>Detailed Results</h6>';
+    
+    detailedResults.forEach(result => {
+        const user = result.user || {};
+        const testResult = result.result || {};
+        const statusClass = result.status === 'PASS' ? 'test-result-pass' : 
+                           result.status === 'FAIL' ? 'test-result-fail' : 'test-result-error';
+        
+        html += `
+            <div class="card mb-2 ${statusClass}">
+                <div class="card-body py-2">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <strong>${user.name || 'Unknown'}</strong><br>
+                            <small>${user.username || ''}</small>
+                        </div>
+                        <div class="col-md-2">
+                            ${result.object_name || 'Unknown'}
+                        </div>
+                        <div class="col-md-2">
+                            ${result.test_type || 'Unknown'}
+                        </div>
+                        <div class="col-md-2">
+                            <span class="badge ${result.status === 'PASS' ? 'bg-success' : result.status === 'FAIL' ? 'bg-danger' : 'bg-warning'}">
+                                ${result.status || 'Unknown'}
+                            </span>
+                        </div>
+                        <div class="col-md-3">
+                            <small>${testResult.message || 'No message'}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    $('#detailedResults').html(html);
+}
+
+function clearResults() {
+    $('#testResults').hide();
+    $('#noResults').show();
+    $('#exportBtn').hide();
+    currentTestResults = null;
+}
+
+function exportResults() {
+    if (!currentTestResults) {
+        alert('No results to export');
+        return;
+    }
+    
+    // Create CSV content
+    let csv = 'Test ID,Timestamp,User Name,Username,Profile,Object,Test Type,Status,Success,Message\n';
+    
+    currentTestResults.detailed_results.forEach(result => {
+        const user = result.user || {};
+        const testResult = result.result || {};
+        
+        const row = [
+            result.test_id || '',
+            result.timestamp || '',
+            user.name || '',
+            user.username || '',
+            user.profile || '',
+            result.object_name || '',
+            result.test_type || '',
+            result.status || '',
+            testResult.success || false,
+            (testResult.message || '').replace(/"/g, '""')
+        ];
+        
+        csv += '"' + row.join('","') + '"\n';
+    });
+    
+    // Download CSV
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `permission_test_results_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+
+// Enhanced Permission Analysis Functions
+$(document).ready(function() {
+    // Load data for enhanced analysis dropdowns
+    loadEnhancedAnalysisData();
+    
+    // Enable/disable analyze button based on selections
+    $('#analysisUserSelect, #analysisObjectSelect').on('change', function() {
+        const userSelected = $('#analysisUserSelect').val();
+        const objectSelected = $('#analysisObjectSelect').val();
+        $('#analyzePermissionsBtn').prop('disabled', !userSelected || !objectSelected);
+    });
+    
+    // Analyze permissions button click
+    $('#analyzePermissionsBtn').on('click', function() {
+        analyzeEffectivePermissions();
+    });
+});
+
+function loadEnhancedAnalysisData() {
+    // Load users for analysis dropdown
+    $.get('/salesforce/api/users')
+        .done(function(users) {
+            const userSelect = $('#analysisUserSelect');
+            userSelect.empty().append('<option value="">Choose a user...</option>');
+            
+            users.forEach(user => {
+                userSelect.append(`<option value="${user.Id}">${user.Name} (${user.Username})</option>`);
+            });
+        })
+        .fail(function() {
+            console.error('Failed to load users for enhanced analysis');
+        });
+    
+    // Load objects for analysis dropdown
+    $.get('/salesforce/api/objects')
+        .done(function(objects) {
+            const objectSelect = $('#analysisObjectSelect');
+            objectSelect.empty().append('<option value="">Choose an object...</option>');
+            
+            objects.forEach(obj => {
+                objectSelect.append(`<option value="${obj.name}">${obj.label} (${obj.name})</option>`);
+            });
+        })
+        .fail(function() {
+            console.error('Failed to load objects for enhanced analysis');
+        });
+}
+
+function analyzeEffectivePermissions() {
+    const userId = $('#analysisUserSelect').val();
+    const objectName = $('#analysisObjectSelect').val();
+    
+    if (!userId || !objectName) {
+        alert('Please select both a user and an object.');
+        return;
+    }
+    
+    // Show loading state
+    $('#enhancedAnalysisLoading').show();
+    $('#enhancedAnalysisResults').hide();
+    $('#noEnhancedAnalysis').hide();
+    $('#resultsTabs').show();
+    
+    // Switch to enhanced analysis tab
+    $('#enhanced-analysis-tab').tab('show');
+    
+    // Make API call
+    $.ajax({
+        url: '/salesforce/api/analyze-effective-permissions',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            user_id: userId,
+            object_name: objectName
+        })
+    })
+    .done(function(analysis) {
+        console.log('Analysis response received:', analysis);
+        displayEnhancedAnalysis(analysis);
+    })
+    .fail(function(xhr) {
+        console.error('Enhanced analysis failed:', xhr.responseText);
+        console.error('Status:', xhr.status);
+        console.error('Response:', xhr.responseJSON);
+        $('#enhancedAnalysisLoading').hide();
+        $('#enhancedAnalysisResults').html(`
+            <div class="alert alert-danger">
+                <h6><i class="fas fa-exclamation-triangle me-2"></i>Analysis Failed</h6>
+                <p class="mb-0">Failed to analyze effective permissions: ${xhr.responseJSON?.error || 'Unknown error'}</p>
+            </div>
+        `).show();
+    });
+}
+
+function displayEnhancedAnalysis(analysis) {
+    console.log('displayEnhancedAnalysis called with:', analysis);
+    $('#enhancedAnalysisLoading').hide();
+    
+    try {
+        if (analysis.error) {
+            console.error('Analysis contains error:', analysis.error);
+            $('#enhancedAnalysisResults').html(`
+                <div class="alert alert-danger">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Analysis Error</h6>
+                    <p class="mb-0">${analysis.error}</p>
+                </div>
+            `).show();
+            return;
+        }
+        
+        const userInfo = analysis.user_info;
+        const profilePerms = analysis.profile_permissions;
+        const permSets = analysis.permission_sets || [];
+        const effectivePerms = analysis.effective_permissions;
+        const permSources = analysis.permission_sources;
+        const summary = analysis.analysis_summary;
+        const objectName = $('#analysisObjectSelect option:selected').text() || 'Unknown Object';
+    
+    // Store globally for modal access
+    window.currentAnalysisContext = {
+        objectName: objectName,
+        userName: userInfo.name,
+        effectivePerms: effectivePerms
+    };
+    
+    console.log('Stored analysis context:', window.currentAnalysisContext);
+    console.log('Field access data:', effectivePerms.field_access);
+    
+    console.log('Building HTML template...');
+    let html = `
+        <!-- User & Object Header -->
+        <div class="mb-4 p-3 bg-light rounded">
+            <h5 class="mb-2">
+                <i class="fas fa-user me-2 text-primary"></i>
+                ${userInfo.name} - Effective Permissions Analysis
+            </h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <strong>User:</strong> ${userInfo.name}<br>
+                    <strong>Username:</strong> ${userInfo.username}<br>
+                    <strong>Profile:</strong> ${userInfo.profile_name}
+                </div>
+                <div class="col-md-6">
+                    <strong>Object:</strong> ${$('#analysisObjectSelect option:selected').text()}<br>
+                    <strong>Analysis Time:</strong> ${new Date(analysis.timestamp).toLocaleString()}<br>
+                    <strong>Permission Sources:</strong> ${summary.total_permission_sources}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Effective Permissions Summary -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-success">
+                    <div class="card-header bg-success bg-opacity-10">
+                        <h6 class="mb-0"><i class="fas fa-check-circle me-2"></i>Final Effective Permissions</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            ${renderPermissionBadge('Create', effectivePerms.create)}
+                            ${renderPermissionBadge('Read', effectivePerms.read)}
+                            ${renderPermissionBadge('Edit', effectivePerms.edit)}
+                            ${renderPermissionBadge('Delete', effectivePerms.delete)}
+                            ${renderPermissionBadge('View All', effectivePerms.view_all)}
+                            ${renderPermissionBadge('Modify All', effectivePerms.modify_all)}
+                        </div>
+                        ${effectivePerms.field_access ? `
+                            <div class="mt-3 pt-3 border-top">
+                                <h6>Field-Level Access 
+                                    <small class="text-muted">
+                                        <i class="fas fa-info-circle" title="Click on field counts to view detailed permissions"></i>
+                                    </small>
+                                </h6>
+                                <div class="row text-center">
+                                    <div class="col-4">
+                                        <div class="field-count-clickable h5 text-primary" 
+                                             onclick="showFieldDetailsModal()"
+                                             title="Click to view field details"
+                                             style="cursor: pointer; transition: all 0.2s;">
+                                            ${effectivePerms.field_access.total_fields}
+                                            <i class="fas fa-external-link-alt ms-1" style="font-size: 0.7em;"></i>
+                                        </div>
+                                        <small>Total Fields</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="field-count-clickable h5 text-success"
+                                             onclick="showFieldDetailsModal()"
+                                             title="Click to view field details"
+                                             style="cursor: pointer; transition: all 0.2s;">
+                                            ${effectivePerms.field_access.accessible_fields}
+                                            <i class="fas fa-external-link-alt ms-1" style="font-size: 0.7em;"></i>
+                                        </div>
+                                        <small>Accessible</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="field-count-clickable h5 text-warning"
+                                             onclick="showFieldDetailsModal()"
+                                             title="Click to view field details"
+                                             style="cursor: pointer; transition: all 0.2s;">
+                                            ${effectivePerms.field_access.editable_fields}
+                                            <i class="fas fa-external-link-alt ms-1" style="font-size: 0.7em;"></i>
+                                        </div>
+                                        <small>Editable</small>
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Permission Breakdown -->
+        <div class="row">
+            <!-- Profile Permissions -->
+            <div class="col-md-4 mb-3">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary bg-opacity-10">
+                        <h6 class="mb-0"><i class="fas fa-user-tag me-2"></i>Profile Baseline</h6>
+                    </div>
+                    <div class="card-body">
+                        <small class="text-muted d-block mb-2">${userInfo.profile_name}</small>
+                        ${renderPermissionList(profilePerms)}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Permission Sets -->
+            <div class="col-md-4 mb-3">
+                <div class="card border-info">
+                    <div class="card-header bg-info bg-opacity-10">
+                        <h6 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Permission Sets (${permSets.length})</h6>
+                    </div>
+                    <div class="card-body">
+                        ${permSets.length > 0 ? permSets.map(ps => `
+                            <div class="mb-3 pb-2 border-bottom">
+                                <strong class="small">${ps.label}</strong>
+                                ${renderPermissionList(ps.permissions)}
+                            </div>
+                        `).join('') : '<small class="text-muted">No permission sets with object permissions</small>'}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Permission Sources -->
+            <div class="col-md-4 mb-3">
+                <div class="card border-warning">
+                    <div class="card-header bg-warning bg-opacity-10">
+                        <h6 class="mb-0"><i class="fas fa-source-branch me-2"></i>Permission Sources</h6>
+                    </div>
+                    <div class="card-body">
+                        ${renderPermissionSources(permSources)}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+        console.log('HTML template built successfully, displaying...');
+        $('#enhancedAnalysisResults').html(html).show();
+        console.log('Enhanced analysis displayed successfully');
+        
+    } catch (error) {
+        console.error('Error in displayEnhancedAnalysis:', error);
+        $('#enhancedAnalysisResults').html(`
+            <div class="alert alert-danger">
+                <h6><i class="fas fa-exclamation-triangle me-2"></i>Display Error</h6>
+                <p class="mb-0">Error displaying analysis results: ${error.message}</p>
+            </div>
+        `).show();
+    }
+}
+
+function renderPermissionBadge(name, granted) {
+    const badgeClass = granted ? 'bg-success' : 'bg-secondary';
+    const icon = granted ? 'fas fa-check' : 'fas fa-times';
+    return `
+        <div class="col-2">
+            <span class="badge ${badgeClass} w-100 py-2">
+                <i class="${icon} me-1"></i>${name}
+            </span>
+        </div>
+    `;
+}
+
+function renderPermissionList(permissions) {
+    const permTypes = ['create', 'read', 'edit', 'delete', 'view_all', 'modify_all'];
+    const permNames = ['Create', 'Read', 'Edit', 'Delete', 'View All', 'Modify All'];
+    
+    return permTypes.map((perm, index) => {
+        const granted = permissions[perm];
+        const icon = granted ? 'fas fa-check text-success' : 'fas fa-times text-muted';
+        return `<div class="small mb-1"><i class="${icon} me-2"></i>${permNames[index]}</div>`;
+    }).join('');
+}
+
+function renderPermissionSources(sources) {
+    let html = '';
+    
+    Object.keys(sources).forEach(permType => {
+        const sourceInfo = sources[permType];
+        if (sourceInfo.granted && sourceInfo.sources.length > 0) {
+            const permName = permType.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+            html += `
+                <div class="mb-2">
+                    <strong class="small text-success">${permName}:</strong>
+                    ${sourceInfo.sources.map(source => `
+                        <div class="small text-muted ms-2">
+                            <i class="fas fa-arrow-right me-1"></i>${source.name}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+    });
+    
+    return html || '<small class="text-muted">No permissions granted</small>';
+}
+
+// Field Details Modal Functions
+function showFieldDetailsModal() {
+    if (!window.currentAnalysisContext) {
+        alert('No analysis data available. Please run an analysis first.');
+        return;
+    }
+    
+    const { effectivePerms, objectName, userName } = window.currentAnalysisContext;
+    const fieldDetails = effectivePerms.field_access?.field_details || {};
+    const modal = new bootstrap.Modal(document.getElementById('fieldDetailsModal'));
+    
+    // Update modal title
+    document.getElementById('fieldModalTitle').textContent = `Field-Level Permissions - ${objectName}`;
+    document.getElementById('fieldModalSubtitle').textContent = `User: ${userName}`;
+    
+    // Populate the field table
+    populateFieldTable(fieldDetails);
+    
+    // Show the modal
+    modal.show();
+}
+
+// Keep the old function for backward compatibility
+function showFieldDetails(effectivePerms, objectName, userName) {
+    const fieldDetails = effectivePerms.field_access?.field_details || {};
+    const modal = new bootstrap.Modal(document.getElementById('fieldDetailsModal'));
+    
+    // Update modal title
+    document.getElementById('fieldModalTitle').textContent = `Field-Level Permissions - ${objectName}`;
+    document.getElementById('fieldModalSubtitle').textContent = `User: ${userName}`;
+    
+    // Populate the field table
+    populateFieldTable(fieldDetails);
+    
+    // Show the modal
+    modal.show();
+}
+
+function populateFieldTable(fieldDetails) {
+    console.log('populateFieldTable called with:', fieldDetails);
+    const tbody = document.getElementById('fieldTableBody');
+    tbody.innerHTML = '';
+    
+    if (!fieldDetails || Object.keys(fieldDetails).length === 0) {
+        console.log('No field details found:', fieldDetails);
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No field permissions available</td></tr>';
+        return;
+    }
+    
+    // Convert to array and sort by field name
+    const fields = Object.entries(fieldDetails).sort(([a], [b]) => a.localeCompare(b));
+    
+    fields.forEach(([fieldName, permissions]) => {
+        const row = document.createElement('tr');
+        
+        // Field Name with Label and Type
+        const fieldCell = document.createElement('td');
+        const label = permissions.label || fieldName;
+        const type = permissions.type || 'unknown';
+        fieldCell.innerHTML = `
+            <div>
+                <code class="text-primary">${fieldName}</code>
+                ${label !== fieldName ? `<br><small class="text-muted">${label}</small>` : ''}
+                <br><span class="badge bg-light text-dark" style="font-size: 0.65em;">${type}</span>
+            </div>
+        `;
+        row.appendChild(fieldCell);
+        
+        // Read Permission
+        const readCell = document.createElement('td');
+        readCell.innerHTML = permissions.read 
+            ? '<span class="badge bg-success"><i class="fas fa-check"></i> Read</span>'
+            : '<span class="badge bg-secondary"><i class="fas fa-times"></i> No Read</span>';
+        row.appendChild(readCell);
+        
+        // Edit Permission
+        const editCell = document.createElement('td');
+        editCell.innerHTML = permissions.edit 
+            ? '<span class="badge bg-warning"><i class="fas fa-edit"></i> Edit</span>'
+            : '<span class="badge bg-secondary"><i class="fas fa-times"></i> No Edit</span>';
+        row.appendChild(editCell);
+        
+        tbody.appendChild(row);
+    });
+    
+    // Update field count in modal
+    document.getElementById('modalFieldCount').textContent = fields.length;
+    document.getElementById('modalAccessibleCount').textContent = 
+        fields.filter(([, perms]) => perms.read).length;
+    document.getElementById('modalEditableCount').textContent = 
+        fields.filter(([, perms]) => perms.edit).length;
+}
+
+function filterFields() {
+    const searchTerm = document.getElementById('fieldSearch').value.toLowerCase();
+    const filterType = document.getElementById('fieldFilter').value;
+    const rows = document.querySelectorAll('#fieldTableBody tr');
+    
+    rows.forEach(row => {
+        const fieldName = row.cells[0]?.textContent.toLowerCase() || '';
+        const hasRead = row.cells[1]?.querySelector('.bg-success') !== null;
+        const hasEdit = row.cells[2]?.querySelector('.bg-warning') !== null;
+        
+        // Check search term
+        const matchesSearch = fieldName.includes(searchTerm);
+        
+        // Check filter
+        let matchesFilter = true;
+        switch(filterType) {
+            case 'accessible':
+                matchesFilter = hasRead;
+                break;
+            case 'editable':
+                matchesFilter = hasEdit;
+                break;
+            case 'readonly':
+                matchesFilter = hasRead && !hasEdit;
+                break;
+            case 'noaccess':
+                matchesFilter = !hasRead && !hasEdit;
+                break;
+        }
+        
+        row.style.display = (matchesSearch && matchesFilter) ? '' : 'none';
+    });
+}
+
+function exportFieldPermissions() {
+    const rows = document.querySelectorAll('#fieldTableBody tr');
+    const objectName = document.getElementById('fieldModalTitle').textContent.split(' - ')[1] || 'Object';
+    const userName = document.getElementById('fieldModalSubtitle').textContent.replace('User: ', '') || 'User';
+    
+    // Create CSV content
+    let csvContent = `Field Permissions Export - ${objectName}\n`;
+    csvContent += `User: ${userName}\n`;
+    csvContent += `Export Date: ${new Date().toLocaleString()}\n\n`;
+    csvContent += `Field Name,Read Permission,Edit Permission\n`;
+    
+    rows.forEach(row => {
+        if (row.cells.length >= 3) {
+            const fieldName = row.cells[0].textContent.trim();
+            const readPerm = row.cells[1].querySelector('.bg-success') ? 'Yes' : 'No';
+            const editPerm = row.cells[2].querySelector('.bg-warning') ? 'Yes' : 'No';
+            csvContent += `"${fieldName}","${readPerm}","${editPerm}"\n`;
+        }
+    });
+    
+    // Create and download file
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `field_permissions_${objectName}_${userName}_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function debugFieldData() {
+    console.log('=== FIELD DATA DEBUG ===');
+    console.log('Current analysis context:', window.currentAnalysisContext);
+    
+    if (window.currentAnalysisContext) {
+        const fieldAccess = window.currentAnalysisContext.effectivePerms?.field_access;
+        console.log('Field access object:', fieldAccess);
+        console.log('Field details:', fieldAccess?.field_details);
+        console.log('Field details keys:', fieldAccess?.field_details ? Object.keys(fieldAccess.field_details) : 'No field details');
+        
+        if (fieldAccess?.field_details) {
+            console.log('Sample field data:', Object.entries(fieldAccess.field_details).slice(0, 3));
+        }
+    } else {
+        console.log('No analysis context found');
+    }
+    
+    alert('Check browser console for detailed field data debug information');
+}
+
+</script>
+
+<!-- Field Details Modal -->
+<div class="modal fade" id="fieldDetailsModal" tabindex="-1" aria-labelledby="fieldModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="fieldModalTitle">Field-Level Permissions</h5>
+                    <small class="text-muted" id="fieldModalSubtitle"></small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Summary Stats -->
+                <div class="row mb-3">
+                    <div class="col-md-4 text-center">
+                        <div class="h4 text-primary" id="modalFieldCount">0</div>
+                        <small class="text-muted">Total Fields</small>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="h4 text-success" id="modalAccessibleCount">0</div>
+                        <small class="text-muted">Accessible</small>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="h4 text-warning" id="modalEditableCount">0</div>
+                        <small class="text-muted">Editable</small>
+                    </div>
+                </div>
+                
+                <!-- Search and Filter -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" class="form-control" id="fieldSearch" 
+                                   placeholder="Search field names..." onkeyup="filterFields()">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <select class="form-select" id="fieldFilter" onchange="filterFields()">
+                            <option value="all">All Fields</option>
+                            <option value="accessible">Accessible Only</option>
+                            <option value="editable">Editable Only</option>
+                            <option value="readonly">Read-Only</option>
+                            <option value="noaccess">No Access</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Field Table -->
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Field Details</th>
+                                <th>Read Permission</th>
+                                <th>Edit Permission</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fieldTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="exportFieldPermissions()">
+                    <i class="fas fa-download"></i> Export CSV
+                </button>
+                <button type="button" class="btn btn-info" onclick="debugFieldData()">
+                    <i class="fas fa-bug"></i> Debug Data
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

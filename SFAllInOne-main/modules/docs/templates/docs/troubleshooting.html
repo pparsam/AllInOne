@@ -1,0 +1,318 @@
+{% extends "docs/base_docs.html" %}
+
+{% block title %}Troubleshooting - SF All-In-One{% endblock %}
+
+{% block docs_content %}
+<h1><i class="bi bi-tools"></i> Troubleshooting Guide</h1>
+
+<div class="alert alert-tip">
+    <i class="bi bi-question-circle"></i>
+    <strong>Common issues and solutions</strong> to help you resolve problems quickly.
+</div>
+
+<h2>🔐 Authentication Issues</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="text-danger">Problem: "Authentication Failed" Error</h5>
+        
+        <h6>Possible Causes & Solutions:</h6>
+        <div class="row">
+            <div class="col-md-6">
+                <strong>❌ Incorrect Credentials</strong>
+                <ul>
+                    <li>Verify username and password</li>
+                    <li>Include security token in password</li>
+                    <li>Check for typos in username</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <strong>❌ Security Token Issues</strong>
+                <ul>
+                    <li>Reset security token in Salesforce</li>
+                    <li>Append token to password (password+token)</li>
+                    <li>Check email for new token</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="alert alert-warning mt-3">
+            <i class="bi bi-lightbulb"></i>
+            <strong>Pro Tip:</strong> If you're using a sandbox, make sure you're using the correct login URL and credentials.
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="text-danger">Problem: "Session Expired" Error</h5>
+        
+        <h6>Solution:</h6>
+        <ol>
+            <li>Click <strong>"Connect to Salesforce"</strong> in the navbar</li>
+            <li>Re-enter your credentials</li>
+            <li>The session will be refreshed automatically</li>
+        </ol>
+        
+        <div class="code-block">
+            <strong>Prevention:</strong> Sessions expire after 2 hours of inactivity. 
+            Save your work frequently and re-authenticate as needed.
+        </div>
+    </div>
+</div>
+
+<h2>🔍 Smart Queries Issues</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="text-danger">Problem: "No Results Found" or Query Errors</h5>
+        
+        <h6>Common Solutions:</h6>
+        <div class="row">
+            <div class="col-md-6">
+                <strong>Field Name Issues:</strong>
+                <ul>
+                    <li>Use correct field API names (e.g., "StageName" not "Stage")</li>
+                    <li>Check field spelling and capitalization</li>
+                    <li>Use the Smart Suggestions for corrections</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <strong>Query Syntax:</strong>
+                <ul>
+                    <li>Add LIMIT clause for large datasets</li>
+                    <li>Use proper date formats (THIS_MONTH, TODAY)</li>
+                    <li>Check WHERE clause conditions</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h6>Example Fixes:</h6>
+        <div class="code-block">
+            ❌ "Show me accounts where stage is closed"<br>
+            ✅ "Show me opportunities where StageName contains 'Closed'"<br>
+            <br>
+            ❌ "Find contacts created yesterday"<br>
+            ✅ "Find contacts where CreatedDate = YESTERDAY"
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="text-danger">Problem: Slow Query Performance</h5>
+        
+        <h6>Optimization Tips:</h6>
+        <ul>
+            <li>Add LIMIT clause to restrict results</li>
+            <li>Use indexed fields in WHERE clauses</li>
+            <li>Avoid leading wildcards in LIKE clauses</li>
+            <li>Use specific date ranges instead of broad queries</li>
+        </ul>
+        
+        <div class="code-block">
+            <strong>Good:</strong> SELECT Id, Name FROM Account WHERE CreatedDate = THIS_MONTH LIMIT 100<br>
+            <strong>Avoid:</strong> SELECT * FROM Account WHERE Name LIKE '%test%'
+        </div>
+    </div>
+</div>
+
+<h2>👥 Permission Testing Issues</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="text-danger">Problem: "No Permissions Granted" for Standard Users</h5>
+        
+        <h6>Troubleshooting Steps:</h6>
+        <ol>
+            <li><strong>Check User Profile:</strong> Verify the user has the expected profile</li>
+            <li><strong>Check Permission Sets:</strong> Look for additional permission sets assigned</li>
+            <li><strong>Check Object Permissions:</strong> Verify ObjectPermissions records exist</li>
+            <li><strong>Check Org Edition:</strong> Some features may not be available in all editions</li>
+        </ol>
+        
+        <h6>Common Causes:</h6>
+        <ul>
+            <li>User has minimal profile with permissions granted via Permission Sets</li>
+            <li>Custom objects may not have default permissions</li>
+            <li>Org edition limitations (Developer/Trial orgs)</li>
+        </ul>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="text-danger">Problem: Permission Analysis Takes Too Long</h5>
+        
+        <h6>Solutions:</h6>
+        <ul>
+            <li>Test one object at a time instead of bulk testing</li>
+            <li>Use users with simpler permission structures for initial testing</li>
+            <li>Check network connectivity to Salesforce</li>
+        </ul>
+    </div>
+</div>
+
+<h2>🔗 Object Relationships Issues</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="text-danger">Problem: Visualization Not Loading or Empty</h5>
+        
+        <h6>Troubleshooting:</h6>
+        <ol>
+            <li><strong>Check Object Selection:</strong> Ensure you've selected a valid object</li>
+            <li><strong>Reduce Depth:</strong> Try depth 1 first, then increase</li>
+            <li><strong>Check Browser Console:</strong> Look for JavaScript errors</li>
+            <li><strong>Refresh Page:</strong> Sometimes a simple refresh helps</li>
+        </ol>
+        
+        <h6>Performance Tips:</h6>
+        <ul>
+            <li>Start with depth 1 for complex objects</li>
+            <li>Use standard objects (Account, Contact) for testing</li>
+            <li>Clear browser cache if visualizations seem outdated</li>
+        </ul>
+    </div>
+</div>
+
+<h2>🏥 Health Check Issues</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="text-danger">Problem: Snapshot Creation Fails</h5>
+        
+        <h6>Common Solutions:</h6>
+        <ul>
+            <li>Ensure you have read access to the object</li>
+            <li>Check if the object exists and is accessible</li>
+            <li>Try with a standard object first (Account, Contact)</li>
+            <li>Verify Salesforce connection is active</li>
+        </ul>
+    </div>
+</div>
+
+<h2>🕷️ Web Scanner Issues</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="text-danger">Problem: Scan Fails or Times Out</h5>
+        
+        <h6>Solutions:</h6>
+        <ul>
+            <li><strong>Check URL:</strong> Ensure the URL is accessible and correct</li>
+            <li><strong>Network Issues:</strong> Verify internet connectivity</li>
+            <li><strong>Page Loading:</strong> Some pages may take longer to load</li>
+            <li><strong>Authentication:</strong> Some pages may require login</li>
+        </ul>
+        
+        <h6>Supported URLs:</h6>
+        <div class="code-block">
+            ✅ http://example.com<br>
+            ✅ https://example.com<br>
+            ❌ file:///local/file.html<br>
+            ❌ ftp://example.com
+        </div>
+    </div>
+</div>
+
+<h2>🌐 Browser Compatibility</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Supported Browsers</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <strong>✅ Fully Supported:</strong>
+                <ul>
+                    <li>Chrome 90+</li>
+                    <li>Firefox 88+</li>
+                    <li>Safari 14+</li>
+                    <li>Edge 90+</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <strong>⚠️ Limited Support:</strong>
+                <ul>
+                    <li>Internet Explorer (not recommended)</li>
+                    <li>Older browser versions</li>
+                    <li>Mobile browsers (basic functionality)</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="alert alert-warning mt-3">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>Recommendation:</strong> Use the latest version of Chrome or Firefox for the best experience.
+        </div>
+    </div>
+</div>
+
+<h2>🔧 General Troubleshooting</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Step-by-Step Debugging</h5>
+        <ol>
+            <li><strong>Check Authentication:</strong> Ensure you're connected to Salesforce</li>
+            <li><strong>Verify Permissions:</strong> Make sure you have access to the objects/features</li>
+            <li><strong>Check Browser Console:</strong> Look for JavaScript errors (F12)</li>
+            <li><strong>Clear Cache:</strong> Clear browser cache and cookies</li>
+            <li><strong>Try Different Browser:</strong> Test in incognito/private mode</li>
+            <li><strong>Check Network:</strong> Verify internet connectivity</li>
+        </ol>
+        
+        <h6>Getting Help:</h6>
+        <div class="code-block">
+            If issues persist:<br>
+            1. Note the exact error message<br>
+            2. Record steps to reproduce the issue<br>
+            3. Check browser console for errors<br>
+            4. Document your Salesforce org type and user permissions
+        </div>
+    </div>
+</div>
+
+<h2>📞 Support Resources</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-book text-primary" style="font-size: 2rem;"></i>
+                <h5 class="mt-3">Documentation</h5>
+                <p>Comprehensive guides and examples</p>
+                <a href="{{ url_for('docs.user_guide') }}" class="btn btn-outline-primary">
+                    User Guide
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-file-text text-info" style="font-size: 2rem;"></i>
+                <h5 class="mt-3">Case Study</h5>
+                <p>Real-world implementation examples</p>
+                <a href="{{ url_for('docs.case_study') }}" class="btn btn-outline-info">
+                    Case Study
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-code-slash text-warning" style="font-size: 2rem;"></i>
+                <h5 class="mt-3">API Reference</h5>
+                <p>Technical documentation for developers</p>
+                <a href="{{ url_for('docs.api_reference') }}" class="btn btn-outline-warning">
+                    API Docs
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

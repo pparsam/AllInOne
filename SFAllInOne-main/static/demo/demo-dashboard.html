@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo App - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        .highlight {
+            background-color: #ffeb3b;
+        }
+        #app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .version-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 3px 10px;
+            background-color: #007bff;
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="version-tag" id="version-tag">Version: 1.0</div>
+    
+    <div id="app-container" class="container">
+        <h1 class="mb-4">Demo Application - Dashboard</h1>
+        <p class="lead">This is the dashboard page after login. Scan this page to compare with the login page.</p>
+        
+        <div class="alert alert-success mb-4">
+            <h4>Welcome, <span id="user-name">User</span>!</h4>
+            <p>You have successfully logged in.</p>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">Interactive Elements</div>
+                    <div class="card-body">
+                        <button class="btn btn-info mb-2" id="toggle-button-v1">Toggle Elements</button>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="option1-v1">
+                            <label class="form-check-label" for="option1-v1">Option 1</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="option2-v1">
+                            <label class="form-check-label" for="option2-v1">Option 2</label>
+                        </div>
+                        <select class="form-select mb-2" id="dropdown-v1">
+                            <option value="">Select an option</option>
+                            <option value="1">Option 1</option>
+                            <option value="2">Option 2</option>
+                            <option value="3">Option 3</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">Dynamic Content</div>
+                    <div class="card-body" id="dynamic-content-v1">
+                        <p id="dynamic-paragraph-v1">This content can change dynamically.</p>
+                        <img src="https://via.placeholder.com/150" alt="Placeholder" class="img-fluid rounded" id="dynamic-image-v1">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Hidden elements that appear on interaction -->
+        <div id="hidden-elements-v1" style="display: none;">
+            <div class="alert alert-info">
+                <h4>New Elements Appeared!</h4>
+                <p>These elements were not present in the initial scan.</p>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Additional Form</div>
+                        <div class="card-body">
+                            <form id="additional-form-v1">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="name-v1">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="phone" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="phone-v1">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="email-v1">
+                                </div>
+                                <button type="submit" class="btn btn-success" id="submit-button-v1">Submit</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Data Table</div>
+                        <div class="card-body">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>Item 1</td>
+                                        <td>100</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td>Item 2</td>
+                                        <td>200</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <a href="demo-login.html" class="btn btn-danger" id="logout-button-v1">Logout</a>
+            <button class="btn btn-secondary" id="change-version">Change Version</button>
+            <a href="demo-dashboard-v2.html" class="btn btn-primary">Go to Version 2.0</a>
+        </div>
+        
+        <div class="alert alert-info mt-4">
+            <h5>Demo Instructions:</h5>
+            <ol>
+                <li>Scan this dashboard page</li>
+                <li>Compare with the login page scan to see the differences</li>
+                <li>Click "Go to Version 2.0" to see a different version of the dashboard</li>
+                <li>Scan Version 2.0 and compare with this page</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set username from localStorage if available
+            const username = localStorage.getItem('demo-username') || 'Demo User';
+            document.getElementById('user-name').textContent = username;
+            
+            // Toggle button functionality
+            document.getElementById('toggle-button-v1').addEventListener('click', function() {
+                const hiddenElements = document.getElementById('hidden-elements-v1');
+                if (hiddenElements.style.display === 'none') {
+                    hiddenElements.style.display = 'block';
+                    this.textContent = 'Hide Elements';
+                } else {
+                    hiddenElements.style.display = 'none';
+                    this.textContent = 'Toggle Elements';
+                }
+            });
+            
+            // Dropdown change
+            document.getElementById('dropdown-v1').addEventListener('change', function() {
+                const dynamicContent = document.getElementById('dynamic-content-v1');
+                const selectedValue = this.value;
+                
+                if (selectedValue) {
+                    const paragraph = dynamicContent.querySelector('p');
+                    paragraph.textContent = `You selected Option ${selectedValue}`;
+                    paragraph.classList.add('highlight');
+                    
+                    // Change the image based on selection
+                    const img = document.getElementById('dynamic-image-v1');
+                    img.src = `https://via.placeholder.com/150/00${selectedValue}ff`;
+                }
+            });
+            
+            // Checkbox interaction
+            document.getElementById('option1-v1').addEventListener('change', function() {
+                const dynamicElements = document.querySelectorAll('p, img, button:not(#change-version):not(#logout-button-v1)');
+                if (this.checked) {
+                    dynamicElements.forEach(el => {
+                        el.classList.add('highlight');
+                    });
+                } else {
+                    dynamicElements.forEach(el => {
+                        el.classList.remove('highlight');
+                    });
+                }
+            });
+            
+            // Option 2 checkbox interaction
+            document.getElementById('option2-v1').addEventListener('change', function() {
+                const img = document.getElementById('dynamic-image-v1');
+                if (this.checked) {
+                    img.style.border = '3px solid red';
+                } else {
+                    img.style.border = 'none';
+                }
+            });
+            
+            // Change version button - just visual changes on this page
+            document.getElementById('change-version').addEventListener('click', function() {
+                const versionTag = document.getElementById('version-tag');
+                const currentVersion = versionTag.textContent.split(': ')[1];
+                
+                if (currentVersion === '1.0') {
+                    versionTag.textContent = 'Version: 1.1';
+                    versionTag.style.backgroundColor = '#28a745';
+                    
+                    // Add a new button
+                    const newButton = document.createElement('button');
+                    newButton.className = 'btn btn-warning mt-2';
+                    newButton.id = 'new-feature-button-v1';
+                    newButton.textContent = 'New Feature';
+                    document.getElementById('dynamic-content-v1').appendChild(newButton);
+                } else {
+                    versionTag.textContent = 'Version: 1.0';
+                    versionTag.style.backgroundColor = '#007bff';
+                    
+                    // Remove the button if it exists
+                    const newFeatureButton = document.getElementById('new-feature-button-v1');
+                    if (newFeatureButton) {
+                        newFeatureButton.remove();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Demo App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        .hidden {
+            display: none;
+        }
+        .dynamic-element {
+            transition: all 0.3s ease;
+        }
+        .highlight {
+            background-color: #ffeb3b;
+        }
+        #app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .version-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 3px 10px;
+            background-color: #007bff;
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="version-tag" id="version-tag">Version: 1.0</div>
+    
+    <div id="app-container" class="container">
+        <h1 class="mb-4">Dynamic Demo Application</h1>
+        <p class="lead">This page contains various elements that can change dynamically. Use it to demonstrate the element scanning and comparison features.</p>
+        
+        <!-- Login Form - Initially visible -->
+        <div id="login-section" class="mb-4 p-3 border rounded">
+            <h3>Login</h3>
+            <form id="login-form">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" placeholder="Enter username">
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn btn-primary" id="login-button">Login</button>
+            </form>
+        </div>
+        
+        <!-- Content Section - Initially hidden -->
+        <div id="content-section" class="hidden">
+            <div class="alert alert-success mb-4">
+                <h4>Welcome, <span id="user-name">User</span>!</h4>
+                <p>You have successfully logged in.</p>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Interactive Elements</div>
+                        <div class="card-body">
+                            <button class="btn btn-info mb-2 dynamic-element" id="toggle-button">Toggle Elements</button>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input dynamic-element" type="checkbox" id="option1">
+                                <label class="form-check-label" for="option1">Option 1</label>
+                            </div>
+                            <select class="form-select mb-2 dynamic-element" id="dropdown">
+                                <option value="">Select an option</option>
+                                <option value="1">Option 1</option>
+                                <option value="2">Option 2</option>
+                                <option value="3">Option 3</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Dynamic Content</div>
+                        <div class="card-body" id="dynamic-content">
+                            <p class="dynamic-element">This content can change dynamically.</p>
+                            <img src="https://via.placeholder.com/150" alt="Placeholder" class="img-fluid dynamic-element" id="dynamic-image">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hidden elements that appear on interaction -->
+            <div id="hidden-elements" class="hidden">
+                <div class="alert alert-info">
+                    <h4>New Elements Appeared!</h4>
+                    <p>These elements were not present in the initial scan.</p>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">Additional Form</div>
+                            <div class="card-body">
+                                <form id="additional-form">
+                                    <div class="mb-3">
+                                        <label for="name" class="form-label">Full Name</label>
+                                        <input type="text" class="form-control" id="name">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="email">
+                                    </div>
+                                    <button type="submit" class="btn btn-success">Submit</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">Data Table</div>
+                            <div class="card-body">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Name</th>
+                                            <th>Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>1</td>
+                                            <td>Item 1</td>
+                                            <td>100</td>
+                                        </tr>
+                                        <tr>
+                                            <td>2</td>
+                                            <td>Item 2</td>
+                                            <td>200</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <button class="btn btn-danger" id="logout-button">Logout</button>
+                <button class="btn btn-secondary" id="change-version">Change Version</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Login form submission
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                if (username) {
+                    document.getElementById('user-name').textContent = username;
+                }
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('content-section').classList.remove('hidden');
+            });
+            
+            // Toggle button functionality
+            document.getElementById('toggle-button').addEventListener('click', function() {
+                const hiddenElements = document.getElementById('hidden-elements');
+                if (hiddenElements.classList.contains('hidden')) {
+                    hiddenElements.classList.remove('hidden');
+                    this.textContent = 'Hide Elements';
+                } else {
+                    hiddenElements.classList.add('hidden');
+                    this.textContent = 'Toggle Elements';
+                }
+            });
+            
+            // Dropdown change
+            document.getElementById('dropdown').addEventListener('change', function() {
+                const dynamicContent = document.getElementById('dynamic-content');
+                const selectedValue = this.value;
+                
+                if (selectedValue) {
+                    const paragraph = dynamicContent.querySelector('p');
+                    paragraph.textContent = `You selected Option ${selectedValue}`;
+                    paragraph.classList.add('highlight');
+                    
+                    // Change the image based on selection
+                    const img = document.getElementById('dynamic-image');
+                    img.src = `https://via.placeholder.com/150/00${selectedValue}ff`;
+                }
+            });
+            
+            // Checkbox interaction
+            document.getElementById('option1').addEventListener('change', function() {
+                const dynamicElements = document.querySelectorAll('.dynamic-element');
+                if (this.checked) {
+                    dynamicElements.forEach(el => {
+                        if (el !== this) {
+                            el.classList.add('highlight');
+                        }
+                    });
+                } else {
+                    dynamicElements.forEach(el => {
+                        el.classList.remove('highlight');
+                    });
+                }
+            });
+            
+            // Logout button
+            document.getElementById('logout-button').addEventListener('click', function() {
+                document.getElementById('login-section').classList.remove('hidden');
+                document.getElementById('content-section').classList.add('hidden');
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                document.getElementById('hidden-elements').classList.add('hidden');
+                document.getElementById('toggle-button').textContent = 'Toggle Elements';
+                
+                // Reset dynamic content
+                document.getElementById('dynamic-content').querySelector('p').textContent = 'This content can change dynamically.';
+                document.getElementById('dynamic-image').src = 'https://via.placeholder.com/150';
+                document.getElementById('dropdown').value = '';
+                document.getElementById('option1').checked = false;
+                
+                document.querySelectorAll('.dynamic-element').forEach(el => {
+                    el.classList.remove('highlight');
+                });
+            });
+            
+            // Change version button
+            document.getElementById('change-version').addEventListener('click', function() {
+                const versionTag = document.getElementById('version-tag');
+                const currentVersion = versionTag.textContent.split(': ')[1];
+                
+                if (currentVersion === '1.0') {
+                    versionTag.textContent = 'Version: 2.0';
+                    versionTag.style.backgroundColor = '#28a745';
+                    
+                    // Add new elements for version 2.0
+                    const newButton = document.createElement('button');
+                    newButton.className = 'btn btn-warning mt-2 dynamic-element';
+                    newButton.id = 'new-feature-button';
+                    newButton.textContent = 'New Feature';
+                    document.getElementById('dynamic-content').appendChild(newButton);
+                    
+                    // Add event listener to the new button
+                    newButton.addEventListener('click', function() {
+                        alert('This is a new feature in version 2.0!');
+                    });
+                } else {
+                    versionTag.textContent = 'Version: 1.0';
+                    versionTag.style.backgroundColor = '#007bff';
+                    
+                    // Remove version 2.0 elements
+                    const newFeatureButton = document.getElementById('new-feature-button');
+                    if (newFeatureButton) {
+                        newFeatureButton.remove();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

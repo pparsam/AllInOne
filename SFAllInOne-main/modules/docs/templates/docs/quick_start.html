@@ -1,0 +1,166 @@
+{% extends "docs/base_docs.html" %}
+
+{% block title %}Quick Start Guide - SF All-In-One{% endblock %}
+
+{% block docs_content %}
+<h1><i class="bi bi-play-circle"></i> Quick Start Guide</h1>
+
+<div class="alert alert-tip">
+    <i class="bi bi-lightbulb"></i>
+    <strong>Get started in 5 minutes!</strong> This guide will help you set up and use the Salesforce All-In-One Platform quickly.
+</div>
+
+<h2>🚀 Getting Started</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <span class="step-number">1</span>
+                    Connect to Salesforce
+                </h5>
+                <p class="card-text">
+                    First, connect your Salesforce org to enable all platform features.
+                </p>
+                <div class="code-block">
+                    1. Click "Connect to Salesforce" in the navbar<br>
+                    2. Enter your Salesforce credentials<br>
+                    3. Authorize the application
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <span class="step-number">2</span>
+                    Choose Your Module
+                </h5>
+                <p class="card-text">
+                    Select the module that best fits your current needs.
+                </p>
+                <div class="code-block">
+                    • Smart Queries - Natural language to SOQL<br>
+                    • Business Tests - UAT & permissions<br>
+                    • Object Relationships - Data model viz<br>
+                    • Health Check - Monitor changes<br>
+                    • Web Scanner - Element tracking
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2>📋 Module Overview</h2>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="feature-card">
+            <h5><i class="bi bi-chat-dots"></i> Smart Queries</h5>
+            <p>Convert natural language to SOQL queries instantly.</p>
+            <strong>Best for:</strong> Business users, quick data analysis
+            <br><br>
+            <a href="{{ url_for('smart_queries.index') }}" class="btn btn-light btn-sm">
+                Try Now →
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="feature-card">
+            <h5><i class="bi bi-cloud-check"></i> Business User Tests</h5>
+            <p>Test user permissions and run UAT scenarios.</p>
+            <strong>Best for:</strong> UAT testing, permission validation
+            <br><br>
+            <a href="{{ url_for('salesforce_uat.index') }}" class="btn btn-light btn-sm">
+                Try Now →
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="feature-card">
+            <h5><i class="bi bi-diagram-3"></i> Object Relationships</h5>
+            <p>Visualize your Salesforce data model relationships.</p>
+            <strong>Best for:</strong> Data modeling, relationship analysis
+            <br><br>
+            <a href="{{ url_for('relationship.index') }}" class="btn btn-light btn-sm">
+                Try Now →
+            </a>
+        </div>
+    </div>
+</div>
+
+<h2>⚡ Quick Actions</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <h4>For Business Users</h4>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+                <i class="bi bi-1-circle text-primary"></i>
+                Start with <strong>Smart Queries</strong> to explore your data
+            </li>
+            <li class="list-group-item">
+                <i class="bi bi-2-circle text-primary"></i>
+                Use <strong>Business User Tests</strong> to validate permissions
+            </li>
+            <li class="list-group-item">
+                <i class="bi bi-3-circle text-primary"></i>
+                Check <strong>Object Relationships</strong> to understand data model
+            </li>
+        </ul>
+    </div>
+    
+    <div class="col-md-6">
+        <h4>For Administrators</h4>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+                <i class="bi bi-1-circle text-success"></i>
+                Monitor with <strong>Health Check</strong> for org changes
+            </li>
+            <li class="list-group-item">
+                <i class="bi bi-2-circle text-success"></i>
+                Use <strong>Web Scanner</strong> for UI element tracking
+            </li>
+            <li class="list-group-item">
+                <i class="bi bi-3-circle text-success"></i>
+                Leverage <strong>Business Tests</strong> for comprehensive UAT
+            </li>
+        </ul>
+    </div>
+</div>
+
+<div class="alert alert-warning mt-4">
+    <i class="bi bi-exclamation-triangle"></i>
+    <strong>Need Help?</strong> Check out our <a href="{{ url_for('docs.troubleshooting') }}" class="text-white"><u>Troubleshooting Guide</u></a> for common issues and solutions.
+</div>
+
+<h2>🎯 Next Steps</h2>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Ready to dive deeper?</h5>
+        <div class="row">
+            <div class="col-md-4">
+                <a href="{{ url_for('docs.user_guide') }}" class="btn btn-outline-primary w-100 mb-2">
+                    <i class="bi bi-person-check"></i> User Guide
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{{ url_for('docs.case_study') }}" class="btn btn-outline-info w-100 mb-2">
+                    <i class="bi bi-file-text"></i> Case Study
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{{ url_for('docs.api_reference') }}" class="btn btn-outline-warning w-100 mb-2">
+                    <i class="bi bi-code-slash"></i> API Reference
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamics 365 NLP to SQL - SFAllInOne</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+        }
+        .feature-card {
+            transition: transform 0.3s ease;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+        .query-example {
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .workflow-step {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .workflow-icon {
+            width: 80px;
+            height: 80px;
+            background: #007bff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: white;
+            font-size: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-chart-line me-2"></i>SFAllInOne
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('dynamics_nlp_sql.query') }}">Query Interface</a>
+                <a class="nav-link" href="{{ url_for('dynamics_nlp_sql.manage_connections') }}">Connections</a>
+                <a class="nav-link" href="{{ url_for('dynamics_nlp_sql.query_history') }}">History</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-4">
+                        <i class="fas fa-brain me-3"></i>
+                        Dynamics 365 NLP to SQL
+                    </h1>
+                    <p class="lead mb-4">
+                        Transform natural language queries into SQL statements for Microsoft Dynamics 365. 
+                        Get instant reports in seconds, not hours.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="{{ url_for('dynamics_nlp_sql.query') }}" class="btn btn-light btn-lg">
+                            <i class="fas fa-search me-2"></i>Start Querying
+                        </a>
+                        {% if connections %}
+                        <span class="badge bg-success fs-6 align-self-center">
+                            {{ connections|length }} Connection{{ 's' if connections|length != 1 else '' }} Ready
+                        </span>
+                        {% else %}
+                        <a href="{{ url_for('dynamics_nlp_sql.new_connection') }}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-plus me-2"></i>Setup Connection
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="query-example">
+                        <h5><i class="fas fa-comment me-2"></i>Example Query</h5>
+                        <p class="mb-2"><strong>You say:</strong></p>
+                        <p class="text-muted">"Show me all active customers in London with outstanding invoices from last month"</p>
+                        <p class="mb-2"><strong>We generate:</strong></p>
+                        <code class="text-dark">
+                            SELECT account.name, invoice.totalamount<br>
+                            FROM account<br>
+                            LEFT JOIN invoice ON account.accountid = invoice.customerid<br>
+                            WHERE account.statecode = 0 AND account.address1_city = 'London'<br>
+                            AND invoice.statecode = 1
+                        </code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col">
+                    <h2 class="fw-bold">Powerful Features</h2>
+                    <p class="text-muted">Everything you need for intelligent data querying</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center">
+                            <div class="workflow-icon bg-primary">
+                                <i class="fas fa-language"></i>
+                            </div>
+                            <h5 class="card-title">Natural Language Processing</h5>
+                            <p class="card-text">
+                                Type queries in plain English. Our AI understands context, entities, 
+                                and relationships to generate accurate SQL.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center">
+                            <div class="workflow-icon bg-success">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <h5 class="card-title">Secure & Safe</h5>
+                            <p class="card-text">
+                                Built-in SQL injection protection, parameterized queries, 
+                                and role-based access control keep your data safe.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center">
+                            <div class="workflow-icon bg-info">
+                                <i class="fas fa-file-export"></i>
+                            </div>
+                            <h5 class="card-title">Multiple Export Formats</h5>
+                            <p class="card-text">
+                                Export results as CSV, Excel, or PDF with customizable 
+                                formatting options and professional layouts.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center">
+                            <div class="workflow-icon bg-warning">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <h5 class="card-title">High Performance</h5>
+                            <p class="card-text">
+                                Optimized queries, intelligent caching, and async processing 
+                                deliver results in seconds, not minutes.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center">
+                            <div class="workflow-icon bg-danger">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <h5 class="card-title">Query History</h5>
+                            <p class="card-text">
+                                Track all queries, execution times, and results. 
+                                Re-run previous queries with a single click.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center">
+                            <div class="workflow-icon bg-secondary">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <h5 class="card-title">Customizable Mappings</h5>
+                            <p class="card-text">
+                                Define custom entity and field mappings to match 
+                                your organization's terminology and data structure.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Workflow Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col">
+                    <h2 class="fw-bold">How It Works</h2>
+                    <p class="text-muted">Simple 4-step process to get your data</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="workflow-step">
+                        <div class="workflow-icon">
+                            <span class="fw-bold">1</span>
+                        </div>
+                        <h5>Ask in Plain English</h5>
+                        <p class="text-muted">Type your question naturally, like you would ask a colleague</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="workflow-step">
+                        <div class="workflow-icon">
+                            <span class="fw-bold">2</span>
+                        </div>
+                        <h5>AI Processes Query</h5>
+                        <p class="text-muted">Our NLP engine understands your intent and maps to Dynamics schema</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="workflow-step">
+                        <div class="workflow-icon">
+                            <span class="fw-bold">3</span>
+                        </div>
+                        <h5>Execute Safely</h5>
+                        <p class="text-muted">Generated SQL is validated and executed securely against your database</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="workflow-step">
+                        <div class="workflow-icon">
+                            <span class="fw-bold">4</span>
+                        </div>
+                        <h5>Get Results</h5>
+                        <p class="text-muted">View, analyze, and export your data in your preferred format</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <h2 class="fw-bold mb-4">Ready to Transform Your Data Queries?</h2>
+                    <p class="lead mb-4">
+                        Join the revolution of natural language data access. 
+                        No more complex SQL, no more waiting for IT support.
+                    </p>
+                    {% if connections %}
+                    <a href="{{ url_for('dynamics_nlp_sql.query') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-rocket me-2"></i>Start Querying Now
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('dynamics_nlp_sql.new_connection') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-plus me-2"></i>Setup Your First Connection
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('dynamics_nlp_sql.query_history') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-history me-2"></i>View Examples
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Dynamics 365 NLP to SQL</h5>
+                    <p class="text-muted">Part of the SFAllInOne CRM Suite</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p class="text-muted">
+                        Powered by advanced NLP and secure database connectivity
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

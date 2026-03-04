@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Queries - Login Required{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-body text-center p-5">
+                    <div class="mb-4">
+                        <i class="bi bi-chat-dots fa-4x text-primary mb-3"></i>
+                        <h2 class="card-title">Smart Queries</h2>
+                        <p class="card-text text-muted">Natural Language to SOQL Query Processing</p>
+                    </div>
+                    
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Salesforce Authentication Required</strong><br>
+                        You need to be logged in to Salesforce to use Smart Queries.
+                    </div>
+                    
+                    <div class="mb-4">
+                        <p class="text-muted">
+                            Smart Queries allows you to query your Salesforce data using natural language. 
+                            Simply ask questions like "Show me all accounts created this week" and get instant results!
+                        </p>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('salesforce_uat.index') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Login to Business Tests
+                        </a>
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-home"></i>
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Features Preview -->
+            <div class="card mt-4 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-star"></i>
+                        Smart Queries Features
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success"></i>
+                                    Natural language processing
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success"></i>
+                                    Automatic SOQL generation
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success"></i>
+                                    Real-time query execution
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success"></i>
+                                    Interactive result display
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success"></i>
+                                    Query history and examples
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success"></i>
+                                    Schema-aware suggestions
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Example Queries -->
+            <div class="card mt-4 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb"></i>
+                        Example Queries
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-2">
+                                <code class="text-primary">"Show me all accounts created this week"</code>
+                            </div>
+                            <div class="mb-2">
+                                <code class="text-primary">"Find contacts with email containing gmail"</code>
+                            </div>
+                            <div class="mb-2">
+                                <code class="text-primary">"List opportunities over $10,000"</code>
+                            </div>
+                            <div class="mb-2">
+                                <code class="text-primary">"Show me all cases with high priority"</code>
+                            </div>
+                            <div class="mb-2">
+                                <code class="text-primary">"Find leads from California"</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
